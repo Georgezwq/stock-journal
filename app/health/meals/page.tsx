@@ -38,6 +38,7 @@ export default function MealsPage() {
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
   const [pendingOnly, setPendingOnly] = useState(false)
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
   const [openDays, setOpenDays] = useState<Set<string>>(() => new Set([dayKey(new Date().toISOString())]))
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
@@ -140,8 +141,7 @@ export default function MealsPage() {
   }
 
   async function remove(id: string) {
-    if (!confirm('确定删除整条记录吗？')) return
-    if ((await fetch(`/api/meals/${id}`, { method: 'DELETE' })).ok) { setMeals(current => current.filter(meal => meal.id !== id)); setExpanded(null) }
+    if ((await fetch(`/api/meals/${id}`, { method: 'DELETE' })).ok) { setMeals(current => current.filter(meal => meal.id !== id)); setExpanded(null); setConfirmDeleteId(null) }
   }
 
   return <div className="p-4 md:p-6 max-w-3xl mx-auto space-y-5">
@@ -202,7 +202,7 @@ export default function MealsPage() {
                   </div>}
                   <button disabled={busy || !canSaveCalories} className="w-full bg-green-600 text-white rounded-lg px-4 py-2.5 font-medium disabled:opacity-50 flex items-center justify-center gap-1">{busy ? <Loader2 className="w-4 h-4 animate-spin"/> : <CheckCircle2 className="w-4 h-4"/>}保存{canSaveCalories ? `（${caloriesToSave.toFixed(1)} 千卡）` : ''}</button>
                 </form>
-                <button onClick={() => remove(meal.id)} className="text-sm text-red-500 flex items-center gap-1"><Trash2 className="w-4 h-4"/>删除记录</button>
+                {confirmDeleteId === meal.id ? <div className="flex items-center gap-3"><span className="text-sm text-red-600">确定删除整条记录吗？</span><button onClick={() => remove(meal.id)} className="text-sm bg-red-500 text-white rounded-lg px-3 py-1.5">确定删除</button><button onClick={() => setConfirmDeleteId(null)} className="text-sm bg-gray-100 rounded-lg px-3 py-1.5">取消</button></div> : <button onClick={() => setConfirmDeleteId(meal.id)} className="text-sm text-red-500 flex items-center gap-1"><Trash2 className="w-4 h-4"/>删除记录</button>}
               </div>}
             </article>
           })}
