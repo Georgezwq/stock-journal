@@ -11,7 +11,7 @@ function optionalInt(value: unknown) {
   return Number.isInteger(number) && number >= 0 ? number : NaN
 }
 
-const exerciseTypes = ['pushups', 'squats', 'underLegClap', 'highKneeUnderLegClap', 'heavyBagPunch', 'ammoCanLift10', 'farmerCarry20', 'suitcaseCarry10', 'abwheel', 'halfAbwheel', 'dumbbellCurl5', 'dumbbellCurl10', 'dumbbellReverseFly5', 'dumbbellReverseFly10', 'dumbbellFloorFly5', 'dumbbellFloorFly10', 'dumbbellFloorPress5', 'dumbbellFloorPress10', 'dumbbellOverheadTriceps5', 'dumbbellOverheadTriceps10', 'oneArmDumbbellRow5', 'oneArmDumbbellRow10', 'hammerCurl5', 'hammerCurl10', 'seatedDumbbellPress5', 'seatedDumbbellPress10', 'lateralRaise5', 'lateralRaise10', 'seatedReverseFly5', 'seatedReverseFly10', 'deadBug', 'gluteBridge', 'sideLegRaise', 'seatedSquat', 'seatedKneeExtension', 'birdDog', 'powerTwister30', 'plank', 'run1k', 'run3k', 'run5k', 'run10k', 'situps', 'pullups', 'burpees', 'jumpingjacks'] as const
+const exerciseTypes = ['pushups', 'squats', 'underLegClap', 'highKneeUnderLegClap', 'heavyBagPunch', 'ammoCanLift10', 'farmerCarry20', 'suitcaseCarry10', 'abwheel', 'halfAbwheel', 'dumbbellCurl5', 'dumbbellCurl10', 'dumbbellReverseFly5', 'dumbbellReverseFly10', 'dumbbellFloorFly5', 'dumbbellFloorFly10', 'dumbbellFloorPress5', 'dumbbellFloorPress10', 'dumbbellOverheadTriceps5', 'dumbbellOverheadTriceps10', 'oneArmDumbbellRow5', 'oneArmDumbbellRow10', 'hammerCurl5', 'hammerCurl10', 'seatedDumbbellPress5', 'seatedDumbbellPress10', 'lateralRaise5', 'lateralRaise10', 'seatedReverseFly5', 'seatedReverseFly10', 'deadBug', 'gluteBridge', 'sideLegRaise', 'seatedSquat', 'seatedKneeExtension', 'birdDog', 'powerTwister30', 'plank', 'run1k', 'run2k', 'run3k', 'run5k', 'run10k', 'situps', 'pullups', 'burpees', 'jumpingjacks'] as const
 type ExerciseType = typeof exerciseTypes[number]
 
 function estimateCalories(type: ExerciseType, value: number, weight: number) {
@@ -21,6 +21,7 @@ function estimateCalories(type: ExerciseType, value: number, weight: number) {
   if (type === 'suitcaseCarry10') return value * 5 * weight / 80.7
   if (type === 'plank') return value * 4 * weight / 70
   if (type === 'run1k') return weight
+  if (type === 'run2k') return 2 * weight
   if (type === 'run3k') return 3 * weight
   if (type === 'run5k') return 5 * weight
   if (type === 'run10k') return 10 * weight
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
   if (Number.isNaN(date.getTime())) return NextResponse.json({ error: '日期无效' }, { status: 400 })
   if (!Number.isFinite(value) || value <= 0) return NextResponse.json({ error: '请输入有效的训练数据' }, { status: 400 })
   if (!['plank', 'farmerCarry20', 'suitcaseCarry10'].includes(exerciseType) && !Number.isInteger(value)) return NextResponse.json({ error: '次数必须是整数' }, { status: 400 })
-  const needsWeight = exerciseType === 'heavyBagPunch' || exerciseType === 'farmerCarry20' || exerciseType === 'suitcaseCarry10' || exerciseType === 'plank' || exerciseType === 'run1k' || exerciseType === 'run3k' || exerciseType === 'run5k' || exerciseType === 'run10k'
+  const needsWeight = exerciseType === 'heavyBagPunch' || exerciseType === 'farmerCarry20' || exerciseType === 'suitcaseCarry10' || exerciseType === 'plank' || exerciseType === 'run1k' || exerciseType === 'run2k' || exerciseType === 'run3k' || exerciseType === 'run5k' || exerciseType === 'run10k'
   const latestWeight = needsWeight ? await prisma.healthRecord.findFirst({ where: { profileId: body.profileId, weight: { not: null } }, orderBy: { measuredAt: 'desc' }, select: { weight: true } }) : null
   const calories = estimateCalories(exerciseType, value, latestWeight?.weight ?? 70)
   const pushups = exerciseType === 'pushups' ? Math.trunc(value) : 0

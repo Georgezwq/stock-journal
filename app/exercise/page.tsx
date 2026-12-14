@@ -11,7 +11,7 @@ import { useHealthProfile } from '@/hooks/useHealthProfile'
 import { newClientRequestId, reliableJsonPost } from '@/lib/reliable-fetch'
 import WeeklyTrainingPlan from './WeeklyTrainingPlan'
 
-type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run3k' | 'run5k' | 'run10k' | 'situps' | 'pullups' | 'burpees' | 'jumpingjacks'
+type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'situps' | 'pullups' | 'burpees' | 'jumpingjacks'
 type ExerciseSet = { id: string; count: number; exerciseType: ExerciseType; value: number | null; calories: number | null; recordedAt: string }
 type Exercise = { id: string; date: string; pushups: number | null; sets: ExerciseSet[] }
 type ExerciseSaveResult = Exercise & { incremental?: boolean }
@@ -53,6 +53,7 @@ const options: ExerciseOption[] = [
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
   { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'run1k', icon: '🚶', name: '1 公里跑/走', unit: '次', hint: '完成 1 公里即可，不记录用时；热量≈体重×1' },
+  { type: 'run2k', icon: '🚶', name: '2 公里跑/走', unit: '次', hint: '完成 2 公里即可，不记录用时；热量≈体重×2' },
   { type: 'run3k', icon: '🚶', name: '3 公里跑/走', unit: '次', hint: '完成 3 公里即可，不记录用时；热量≈体重×3' },
   { type: 'run5k', icon: '🚶', name: '5 公里跑/走', unit: '次', hint: '完成 5 公里即可，不记录用时；热量≈体重×5' },
   { type: 'run10k', icon: '🚶', name: '10 公里跑/走', unit: '次', hint: '完成 10 公里即可，不记录用时；热量≈体重×10' },
@@ -63,7 +64,7 @@ const options: ExerciseOption[] = [
 ]
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const isDurationType = (type: ExerciseType) => type === 'plank' || type === 'farmerCarry20' || type === 'suitcaseCarry10'
-const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
+const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run2k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
 const optionFor = (type: ExerciseType) => options.find(item => item.type === type) ?? options[0]
 const shownValue = (set: ExerciseSet) => set.value ?? set.count
 const caloriesFor = (set: ExerciseSet) => set.calories ?? (set.exerciseType === 'pushups' ? shownValue(set) * 0.35 : 0)
