@@ -52,6 +52,101 @@ model User {
   // 私信
   sentDMs          DirectMessage[] @relation("DMSender")
   receivedDMs      DirectMessage[] @relation("DMReceiver")
+  healthRecords    HealthRecord[]
+  meals            Meal[]
+  exerciseRecords  ExerciseRecord[]
+}
+
+model Meal {
+  id             String        @id @default(cuid())
+  clientRequestId String?       @unique
+  user           User?         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId         String?
+  profile        HealthProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId      String?
+  eatenAt        DateTime
+  mealType       String
+  imageData      String
+  status         String        @default("DRAFT")
+  nutritionJson  String?
+  messages       MealMessage[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  @@index([userId, eatenAt])
+  @@index([profileId, eatenAt])
+}
+
+model MealMessage {
+  id        String   @id @default(cuid())
+  meal      Meal     @relation(fields: [mealId], references: [id], onDelete: Cascade)
+  mealId    String
+  role      String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([mealId, createdAt])
+}
+
+model HealthRecord {
+  id          String   @id @default(cuid())
+  user        User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String?
+  profile     HealthProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId   String?
+  measuredAt  DateTime
+  weight      Float?
+  systolic    Int?
+  diastolic   Int?
+  pulse       Int?
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, measuredAt])
+  @@index([profileId, measuredAt])
+}
+
+model HealthProfile {
+  id              String           @id @default(cuid())
+  name            String           @unique
+  healthRecords   HealthRecord[]
+  meals           Meal[]
+  exerciseRecords ExerciseRecord[]
+  createdAt       DateTime         @default(now())
+}
+
+model ExerciseRecord {
+  id        String   @id @default(cuid())
+  user      User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String?
+  profile   HealthProfile? @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  profileId String?
+  date      DateTime
+  steps     Int?
+  pushups   Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sets      ExerciseSet[]
+
+  @@unique([userId, date])
+  @@unique([profileId, date])
+  @@index([userId, date])
+  @@index([profileId, date])
+}
+
+model ExerciseSet {
+  id         String         @id @default(cuid())
+  clientRequestId String?    @unique
+  record     ExerciseRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+  recordId   String
+  count      Int
+  exerciseType String         @default("pushups")
+  value        Float?
+  calories     Float?
+  recordedAt DateTime       @default(now())
+
+  @@index([recordId, recordedAt])
 }
 
 model Room {
@@ -70,6 +165,7 @@ model RoomMember {
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId   String
   joinedAt DateTime @default(now())
+  lastReadAt DateTime?
 
   @@unique([roomId, userId])
 }
@@ -111,4 +207,7 @@ model DirectMessage {
   receiverId String
   content    String
   createdAt  DateTime @default(now())
+  readAt     DateTime?
+
+  @@index([receiverId, readAt, createdAt])
 }

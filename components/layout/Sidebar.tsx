@@ -14,6 +14,8 @@ import {
   MessageCircle,
   LogOut,
   LogIn,
+  HeartPulse,
+  Gamepad2,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
@@ -25,6 +27,8 @@ const navItems = [
   { href: '/market', label: '行情数据', icon: TrendingUp },
   { href: '/watchlist', label: '自选股', icon: Star },
   { href: '/scanner', label: '选股扫描', icon: Search },
+  { href: '/health', label: '健康记录', icon: HeartPulse },
+  { href: '/entertainment', label: '休闲娱乐', icon: Gamepad2 },
   { href: '/chat', label: '聊天室', icon: MessageCircle },
 ]
 
@@ -113,7 +117,7 @@ export default function Sidebar() {
       </aside>
 
       {/* 移动端底部导航栏 */}
-      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-gray-900 border-t border-gray-700 flex items-center">
+      {!pathname.startsWith('/health') && !pathname.startsWith('/exercise') && <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-gray-900 border-t border-gray-700 flex items-center">
         {navItems.filter(i => i.href !== '/scanner').map(({ href, label, icon: Icon }) => {
           const active = pathname === href
           return (
@@ -129,7 +133,7 @@ export default function Sidebar() {
             </Link>
           )
         })}
-      </nav>
+      </nav>}
     </>
   )
 }

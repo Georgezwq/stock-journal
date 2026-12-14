@@ -28,6 +28,10 @@ interface DM {
   sender: { id: string; nickname: string; avatar: string | null }
 }
 interface UserResult { id: string; nickname: string; avatar: string | null; email: string }
+interface Conversation {
+  kind: 'room' | 'dm'; id: string; title: string; avatar: string | null
+  preview: string; latestAt: string; unread: number; memberCount?: number
+}
 
 type Tab = 'rooms' | 'friends'
 type View =
@@ -47,6 +51,7 @@ export default function ChatPage() {
 
   /* 聊天室 */
   const [rooms, setRooms] = useState<Room[]>([])
+  const [conversations, setConversations] = useState<Conversation[]>([])
   const [roomMessages, setRoomMessages] = useState<RoomMessage[]>([])
   const [showCreateRoom, setShowCreateRoom] = useState(false)
   const [newRoomName, setNewRoomName] = useState('')
@@ -71,6 +76,12 @@ export default function ChatPage() {
   const inputRef = useRef<HTMLInputElement>(null)
   const ablyRef = useRef<Ably.Realtime | null>(null)
   const channelRef = useRef<Ably.RealtimeChannel | null>(null)
+  const didAutoOpenConversation = useRef(false)
+
+  const loadConversations = useCallback(async () => {
+    const res = await fetch('/api/chat/conversations', { cache: 'no-store' })
+    if (res.ok) setConversations(await res.json())
+  }, [])
 
   /* 未登录跳转 */
   useEffect(() => {
@@ -94,6 +105,9 @@ export default function ChatPage() {
     // 监听好友请求通知
     const userCh = ably.channels.get(`user:${session.user.id}`)
     userCh.subscribe('friend-request', () => loadFriends())
+    userCh.subscribe('friend-accepted', () => { loadFriends(); loadConversations() })
+    userCh.subscribe('dm-message', () => loadConversations())
+    userCh.subscribe('room-message', () => loadConversations())
 
     return () => {
       try { userCh.unsubscribe() } catch { /* ignore */ }
@@ -101,7 +115,7 @@ export default function ChatPage() {
       setTimeout(() => { try { ably.close() } catch { /* ignore */ } }, 100)
       ablyRef.current = null
     }
-  }, [session])
+  }, [session, loadConversations])
 
   /* 加载房间 */
   const loadRooms = useCallback(async () => {
@@ -116,10 +130,56 @@ export default function ChatPage() {
       const data = await res.json()
       setFriends(data.friends)
       setPending(data.pending)
+      setSentReqs(new Set((data.sent || []).map((friend: Friend) => friend.id)))
     }
   }, [])
 
-  useEffect(() => { loadRooms(); loadFriends() }, [loadRooms, loadFriends])
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    loadRooms(); loadFriends(); loadConversations()
+  }, [status, loadRooms, loadFriends, loadConversations])
+
+  // 实时连接可能因休眠、切后台或网络切换错过一次通知；定时补查保证请求最终一定出现。
+  useEffect(() => {
+    if (status !== 'authenticated') return
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadFriends()
+        loadConversations()
+      }
+    }, 8000)
+    return () => window.clearInterval(timer)
+  }, [status, loadFriends, loadConversations])
+
+  // 首次进入时优先打开最近活跃的公共聊天室。
+  // 私聊的最近时间因账号而异，直接打开“各自最近会话”会让两台设备进入不同对话，
+  // 看起来像消息没有互通；公共聊天室的排序对所有账号一致。
+  useEffect(() => {
+    if (didAutoOpenConversation.current || view.type !== 'none' || conversations.length === 0) return
+    const initialConversation = conversations.find(item => item.kind === 'room') ?? conversations[0]
+    if (initialConversation.kind === 'room') {
+      const room = rooms.find(item => item.id === initialConversation.id)
+      if (!room) return
+      setView({ type: 'room', room })
+    } else {
+      const friend = friends.find(item => item.id === initialConversation.id)
+      if (!friend) return
+      setView({ type: 'dm', friend })
+    }
+    setTab('rooms')
+    didAutoOpenConversation.current = true
+  }, [conversations, friends, rooms, view.type])
+  useEffect(() => {
+    const refresh = () => {
+      if (status === 'authenticated' && document.visibilityState === 'visible') {
+        loadRooms(); loadFriends(); loadConversations()
+      }
+    }
+    window.addEventListener('focus', refresh)
+    window.addEventListener('pageshow', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => { window.removeEventListener('focus', refresh); window.removeEventListener('pageshow', refresh); document.removeEventListener('visibilitychange', refresh) }
+  }, [status, loadRooms, loadFriends, loadConversations])
 
   /* 切换聊天室 */
   useEffect(() => {
@@ -130,6 +190,7 @@ export default function ChatPage() {
     }
 
     fetch(`/api/chat/rooms/${view.room.id}/messages`).then(r => r.json()).then(setRoomMessages)
+    fetch(`/api/chat/rooms/${view.room.id}/read`, { method: 'POST' }).then(() => loadConversations())
 
     if (!ablyRef.current) return
     const ch = ablyRef.current.channels.get(`room:${view.room.id}`)
@@ -142,7 +203,7 @@ export default function ChatPage() {
       try { ch.unsubscribe() } catch { /* ignore */ }
       ch.detach().catch(() => { /* ignore */ })
     }
-  }, [view])
+  }, [view, loadConversations])
 
   /* 切换私信 */
   useEffect(() => {
@@ -153,6 +214,7 @@ export default function ChatPage() {
     }
 
     fetch(`/api/dm/${view.friend.id}`).then(r => r.json()).then(setDmMessages)
+    fetch(`/api/dm/${view.friend.id}`, { method: 'PATCH' }).then(() => loadConversations())
 
     if (!ablyRef.current || !session?.user?.id) return
     const dmKey = [session.user.id, view.friend.id].sort().join('-')
@@ -161,12 +223,13 @@ export default function ChatPage() {
     ch.subscribe('message', (msg) => {
       const m = msg.data as DM
       setDmMessages(prev => prev.some(x => x.id === m.id) ? prev : [...prev, m])
+      if (m.sender.id === view.friend.id) fetch(`/api/dm/${view.friend.id}`, { method: 'PATCH' }).then(() => loadConversations())
     })
     return () => {
       try { ch.unsubscribe() } catch { /* ignore */ }
       ch.detach().catch(() => { /* ignore */ })
     }
-  }, [view, session])
+  }, [view, session, loadConversations])
 
   /* 自动滚到底部 */
   useEffect(() => {
@@ -188,6 +251,7 @@ export default function ChatPage() {
         if (res.ok) {
           const msg = await res.json()
           setRoomMessages(prev => prev.some(x => x.id === msg.id) ? prev : [...prev, msg])
+          loadConversations()
         }
       } else if (view.type === 'dm') {
         const res = await fetch(`/api/dm/${view.friend.id}`, {
@@ -197,6 +261,7 @@ export default function ChatPage() {
         if (res.ok) {
           const msg = await res.json()
           setDmMessages(prev => prev.some(x => x.id === msg.id) ? prev : [...prev, msg])
+          loadConversations()
         }
       }
     } finally { setSending(false) }
@@ -211,7 +276,7 @@ export default function ChatPage() {
       body: JSON.stringify({ name: newRoomName.trim(), description: newRoomDesc.trim() }),
     })
     setCreating(false)
-    if (res.ok) { setShowCreateRoom(false); setNewRoomName(''); setNewRoomDesc(''); await loadRooms() }
+    if (res.ok) { setShowCreateRoom(false); setNewRoomName(''); setNewRoomDesc(''); await Promise.all([loadRooms(), loadConversations()]) }
   }
 
   /* 搜索用户 */
@@ -249,13 +314,39 @@ export default function ChatPage() {
 
   /* 接受好友请求 */
   const acceptFriend = async (id: string) => {
-    await fetch(`/api/friends/${id}`, { method: 'POST' })
-    loadFriends()
+    const res = await fetch(`/api/friends/${id}`, { method: 'POST' })
+    if (res.ok) await Promise.all([loadFriends(), loadConversations()])
   }
 
   /* 进入聊天视图 */
   const isInChat = view.type !== 'none'
   const myId = session?.user?.id ?? ''
+  const conversationTime = (value: string) => {
+    const date = new Date(value), now = new Date()
+    if (date.toDateString() === now.toDateString()) return date.toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+    return `${date.getMonth() + 1}/${date.getDate()}`
+  }
+  const openConversation = (conversation: Conversation) => {
+    setTab('rooms')
+    if (conversation.kind === 'room') {
+      const room = rooms.find(item => item.id === conversation.id)
+      if (room) setView({ type: 'room', room })
+    } else {
+      const friend = friends.find(item => item.id === conversation.id)
+      if (friend) setView({ type: 'dm', friend })
+    }
+  }
+
+  const openFriendConversation = (friend: Friend) => {
+    setTab('rooms')
+    setView({ type: 'dm', friend })
+  }
+
+  const changeTab = (nextTab: Tab) => {
+    setTab(nextTab)
+    // 通讯录只负责选人；不要在通讯录高亮时继续展示一个群聊，避免误以为两边在同一会话。
+    if (nextTab === 'friends' && view.type === 'room') setView({ type: 'none' })
+  }
 
   if (status === 'loading') {
     return <div className="flex-1 flex items-center justify-center text-gray-400">加载中...</div>
@@ -306,8 +397,8 @@ export default function ChatPage() {
 
             {/* tab 切换 */}
             <div className="flex border-b border-gray-100 shrink-0">
-              {([['rooms', '聊天室', Hash], ['friends', '好友', Users]] as const).map(([t, label, Icon]) => (
-                <button key={t} onClick={() => setTab(t)}
+              {([['rooms', '消息', MessageCircle], ['friends', '通讯录', Users]] as const).map(([t, label, Icon]) => (
+                <button key={t} onClick={() => changeTab(t)}
                   className={`flex-1 flex items-center justify-center gap-1.5 py-3 text-sm font-medium border-b-2 transition-colors ${
                     tab === t ? 'border-blue-500 text-blue-600' : 'border-transparent text-gray-400 hover:text-gray-600'
                   }`}
@@ -334,27 +425,20 @@ export default function ChatPage() {
                     </div>
                     <span className="text-sm font-medium">创建聊天室</span>
                   </button>
-                  {rooms.length === 0 ? (
-                    <div className="p-6 text-center text-sm text-gray-400">暂无聊天室</div>
-                  ) : rooms.map(room => (
-                    <button key={room.id} onClick={() => setView({ type: 'room', room })}
+                  {conversations.length === 0 ? (
+                    <div className="p-6 text-center text-sm text-gray-400">暂无会话，可以从通讯录发起聊天</div>
+                  ) : conversations.map(conversation => (
+                    <button key={`${conversation.kind}:${conversation.id}`} onClick={() => openConversation(conversation)}
                       className={`w-full flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition-colors text-left ${
-                        view.type === 'room' && view.room.id === room.id ? 'bg-blue-50' : ''
+                        (view.type === 'room' && conversation.kind === 'room' && view.room.id === conversation.id) || (view.type === 'dm' && conversation.kind === 'dm' && view.friend.id === conversation.id) ? 'bg-blue-50' : ''
                       }`}
                     >
-                      <div className="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 shrink-0">
-                        <Hash className="w-5 h-5" />
+                      <div className={`w-11 h-11 rounded-lg flex items-center justify-center shrink-0 text-xl ${conversation.kind === 'room' ? 'bg-indigo-100 text-indigo-600' : 'bg-gray-100'}`}>
+                        {conversation.kind === 'room' ? <Hash className="w-5 h-5" /> : (conversation.avatar || '😊')}
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="font-medium text-gray-800 truncate">{room.name}</div>
-                        {room.messages[0] && (
-                          <div className="text-xs text-gray-400 truncate mt-0.5">
-                            {room.messages[0].user.nickname}: {room.messages[0].content}
-                          </div>
-                        )}
-                      </div>
-                      <div className="text-xs text-gray-300 shrink-0 flex items-center gap-0.5">
-                        <Users className="w-3 h-3" />{room._count.members}
+                        <div className="flex items-center gap-2"><div className="font-medium text-gray-800 truncate flex-1">{conversation.title}</div><span className="text-[11px] text-gray-400 shrink-0">{conversationTime(conversation.latestAt)}</span></div>
+                        <div className="flex items-center gap-2 mt-0.5"><div className="text-xs text-gray-400 truncate flex-1">{conversation.preview}</div>{conversation.unread > 0 && <span className="min-w-5 h-5 px-1.5 bg-red-500 text-white text-[11px] rounded-full flex items-center justify-center shrink-0">{conversation.unread > 99 ? '99+' : conversation.unread}</span>}</div>
                       </div>
                     </button>
                   ))}
@@ -394,7 +478,7 @@ export default function ChatPage() {
                       还没有好友，点上方添加
                     </div>
                   ) : friends.map(f => (
-                    <button key={f.id} onClick={() => setView({ type: 'dm', friend: f })}
+                    <button key={f.id} onClick={() => openFriendConversation(f)}
                       className={`w-full flex items-center gap-3 px-4 py-3 border-b border-gray-50 hover:bg-gray-50 transition-colors text-left ${
                         view.type === 'dm' && view.friend.id === f.id ? 'bg-blue-50' : ''
                       }`}

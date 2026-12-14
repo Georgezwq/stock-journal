@@ -29,6 +29,14 @@ yarn-error.log*
 .env
 .env*.local
 
+# local deployment/auth artifacts
+.vercel-auth-session
+
+# local snapshots and generated inventories
+snapshot*.txt
+project-inventory.csv
+work-dev.log
+
 # vercel
 .vercel
 
@@ -44,3 +52,4 @@ next-env.d.ts
 *.db-wal
 
 .vercel
+.env*.local

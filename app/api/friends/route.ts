@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { getServerSession } from 'next-auth'
 import { authOptions } from '@/lib/auth'
 import { prisma } from '@/lib/db'
+import Ably from 'ably'
 
 interface Friend { id: string; nickname: string; avatar: string | null }
 
@@ -11,7 +12,8 @@ export async function GET() {
   if (!session?.user?.id) return NextResponse.json({ error: '未登录' }, { status: 401 })
   const me = session.user.id
 
-  const friendships = await prisma.friendship.findMany({
+  const [friendships, pending, sent] = await Promise.all([
+    prisma.friendship.findMany({
     where: {
       status: 'ACCEPTED',
       OR: [{ requesterId: me }, { receiverId: me }],
@@ -20,19 +22,26 @@ export async function GET() {
       requester: { select: { id: true, nickname: true, avatar: true } },
       receiver: { select: { id: true, nickname: true, avatar: true } },
     },
-  })
+    }),
+    prisma.friendship.findMany({
+      where: { receiverId: me, status: 'PENDING' },
+      include: { requester: { select: { id: true, nickname: true, avatar: true } } },
+    }),
+    prisma.friendship.findMany({
+      where: { requesterId: me, status: 'PENDING' },
+      include: { receiver: { select: { id: true, nickname: true, avatar: true } } },
+    }),
+  ])
 
   const friends = friendships.map((f: { requesterId: string; requester: Friend; receiver: Friend }) =>
     f.requesterId === me ? f.receiver : f.requester
   )
 
-  // 收到的待处理好友请求
-  const pending = await prisma.friendship.findMany({
-    where: { receiverId: me, status: 'PENDING' },
-    include: { requester: { select: { id: true, nickname: true, avatar: true } } },
+  return NextResponse.json({
+    friends,
+    pending,
+    sent: sent.map((item: { receiver: Friend }) => item.receiver),
   })
-
-  return NextResponse.json({ friends, pending })
 }
 
 // 发送好友请求
@@ -64,7 +73,6 @@ export async function POST(req: NextRequest) {
 
   // Ably 通知对方有新好友请求
   try {
-    const Ably = (await import('ably')).default
     const ably = new Ably.Rest(process.env.ABLY_API_KEY!)
     await ably.channels.get(`user:${receiverId}`).publish('friend-request', { fromId: session.user.id })
   } catch { /* ignore */ }

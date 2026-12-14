@@ -48,6 +48,8 @@ export async function POST(req: NextRequest, { params }: { params: { roomId: str
       const ably = new Ably.Rest(apiKey)
       const channel = ably.channels.get(`room:${params.roomId}`)
       await channel.publish('message', message)
+      const members = await prisma.roomMember.findMany({ where: { roomId: params.roomId, userId: { not: user.id } }, select: { userId: true } })
+      await Promise.all(members.map((member: { userId: string }) => ably.channels.get(`user:${member.userId}`).publish('room-message', { roomId: params.roomId })))
     } catch { /* ignore push failure */ }
   }
 
