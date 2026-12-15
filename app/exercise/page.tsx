@@ -146,7 +146,7 @@ export default function ExercisePage() {
   const [showOlderRecords, setShowOlderRecords] = useState(false)
   const [trendType, setTrendType] = useState<ExerciseType>('pushups')
   const [trendRange, setTrendRange] = useState<'30' | '90' | 'all'>('30')
-  const [view, setView] = useState<'record' | 'plan'>('record')
+  const [view, setView] = useState<'record' | 'plan' | 'pft'>('record')
   const [pendingDelete, setPendingDelete] = useState<ExerciseSet | null>(null)
   const [deleting, setDeleting] = useState(false)
   const selected = optionFor(exerciseType)
@@ -288,13 +288,14 @@ export default function ExercisePage() {
       <div className="mt-3 flex items-center gap-3"><div className="rounded-xl bg-slate-900 p-2.5 text-white"><Dumbbell className="h-6 w-6"/></div><div><h1 className="text-2xl font-black tracking-tight">USMC TRAINING</h1><p className="text-sm text-gray-500">海军陆战队简化训练·每次完成就记</p></div></div>
     </header>
 
-    <nav className="grid grid-cols-2 rounded-xl bg-slate-100 p-1" aria-label="训练页面切换">
+    <nav className="grid grid-cols-3 rounded-xl bg-slate-100 p-1" aria-label="训练页面切换">
       <button type="button" onClick={() => setView('record')} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${view === 'record' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>自由记录</button>
       <button type="button" onClick={() => setView('plan')} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${view === 'plan' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>周训练计划</button>
+      <button type="button" onClick={() => setView('pft')} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${view === 'pft' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>PFT 进度</button>
     </nav>
 
 
-    {view === 'record' && (() => {
+    {view === 'pft' && (() => {
       const bestOf = (type: ExerciseType) => allSets.filter(set => (set.exerciseType || 'pushups') === type).reduce((best, set) => Math.max(best, shownValue(set)), 0)
       const pushups = Math.max(bestOf('pushups'), pftBaseline.pushups)
       const pullups = Math.max(bestOf('pullups'), pftBaseline.pullups)
@@ -318,7 +319,7 @@ export default function ExercisePage() {
       </section>
     })()}
 
-    {view === 'plan' && profileId ? <WeeklyTrainingPlan profileId={profileId} records={records} onRecordChange={data => setRecords(current => mergeSavedRecord(current, data as ExerciseSaveResult))}/> : <>
+    {view === 'pft' ? null : view === 'plan' && profileId ? <WeeklyTrainingPlan profileId={profileId} records={records} onRecordChange={data => setRecords(current => mergeSavedRecord(current, data as ExerciseSaveResult))}/> : <>
     <form onSubmit={save} className="bg-white border rounded-2xl p-4 shadow-sm space-y-4">
       <label className="relative flex w-full overflow-hidden border rounded-lg bg-white px-3 py-2 text-base text-gray-700"><span>{date.replaceAll('-', '/')}</span><input aria-label="记录日期" type="date" value={date} onChange={event => setDate(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></label>
       <label className="block text-sm font-medium">训练项目<select value={exerciseType} onChange={event => { setExerciseType(event.target.value as ExerciseType); setValue(''); setPlankMinutes(''); setPlankSeconds('') }} className="mt-1 w-full rounded-lg border bg-white px-3 py-2.5 text-base">{options.map(item => <option key={item.type} value={item.type}>{item.icon} {item.name}</option>)}</select></label>
