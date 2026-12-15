@@ -15,7 +15,7 @@ const cavCache: Partial<Record<FactionId,HTMLImageElement>> = {}
 function cavSprite(f:FactionId){ if(typeof window==='undefined') return null; let img=cavCache[f]; if(!img){ img=new Image(); img.src=CAVALRY_SPRITES[f]; cavCache[f]=img } return img.complete&&img.naturalWidth?img:null }
 
 type FactionId = 'wei' | 'shu' | 'wu'
-type OwnerId = FactionId | 'qun'
+type OwnerId = FactionId | 'qun' | 'han' | 'zhang' | 'dong' | 'yuan' | 'liu' | 'ma' | 'gong'
 type TroopType = '步兵' | '骑兵' | '弓兵' | '枪兵'
 interface General { id: string; name: string; faction: OwnerId | 'free'; city: string; force: number; intel: number; type: TroopType; skill: string; troops: number; hp: number}
 interface City { id: string; name: string; x: number; y: number; owner: OwnerId; dev: number; links: string[]}
@@ -25,6 +25,13 @@ wei: { name: '魏', lord: '曹操', color: '#3b82f6', desc: '兵多将广，北�
 shu: { name: '蜀', lord: '刘备', color: '#22c55e', desc: '五虎上将，仁义之师'},
 wu: { name: '吴', lord: '孙权', color: '#ef4444', desc: '江东子弟，水战无双'},
 qun: { name: '群雄', lord: '诸侯', color: '#78716c', desc: '各地诸侯，割据一方'},
+han: { name: '汉', lord: '何进', color: '#854d0e', desc: '汉室朝廷，四百年基业'},
+zhang: { name: '黄巾', lord: '张角', color: '#d97706', desc: '苍天已死，黄天当立'},
+dong: { name: '董', lord: '董卓', color: '#7c3aed', desc: '西凉铁骑，祸乱朝纲'},
+yuan: { name: '袁', lord: '袁绍', color: '#ea580c', desc: '四世三公，河北霸主'},
+liu: { name: '刘表', lord: '刘表', color: '#0d9488', desc: '荆州八郡，坐观成败'},
+ma: { name: '马', lord: '马腾', color: '#92400e', desc: '西凉马家，羌胡归心'},
+gong: { name: '公孙', lord: '公孙瓒', color: '#64748b', desc: '白马义从，威震塞外'},
 }
 // 50城大地图：按真实地理位置摆放（x/y为地图百分比），魏15蜀12吴16群雄7
 type CityDef = [string, string, number, number, OwnerId, number]
@@ -104,6 +111,51 @@ G('diaochan','貂蝉','free','luoyang',55,90,'弓兵','闭月羞花',60), G('hua
 ]
 
 
+// ===== 主菜单骨架：五大剧本（城池归属随剧本变，未列出的城归群雄割据）=====
+interface ForceDef { id: OwnerId; lord: string; desc: string; cities: string[] }
+interface Scenario { id: string; name: string; year: number; desc: string; forces: ForceDef[]; genOverrides?: Record<string, { faction: OwnerId | 'free'; city: string }> }
+const SCENARIOS: Scenario[] = [
+{ id: 'huangjin', name: '黄巾之乱', year: 185, desc: '张角揭竿而起，天下大乱，汉室摇摇欲坠。', forces: [
+{ id: 'zhang', lord: '张角', desc: '黄巾军席卷中原，信徒百万', cities: ['ye', 'puyang', 'pingyuan', 'linzi', 'xu', 'wan'] },
+{ id: 'han', lord: '何进', desc: '大将军坐镇洛阳，调兵平叛', cities: ['luoyang', 'changan', 'chenliu', 'jinyang', 'tianshui'] },
+{ id: 'wei', lord: '曹操', desc: '骑都尉讨黄巾，初露锋芒', cities: ['pengcheng', 'xiapi'] },
+{ id: 'shu', lord: '刘备', desc: '涿郡织席贩履，桃园结义起兵', cities: ['beiping'] },
+{ id: 'wu', lord: '孙坚', desc: '江东猛虎，长沙太守', cities: ['changsha', 'lingling'] },
+{ id: 'dong', lord: '董卓', desc: '西凉军阀，拥兵自重', cities: ['wuwei', 'jiuquan', 'anding', 'dunhuang'] },
+] },
+{ id: 'dongzhuo', name: '讨伐董卓', year: 190, desc: '董卓废立天子，十八路诸侯会盟讨董。', forces: [
+{ id: 'dong', lord: '董卓', desc: '挟天子据洛阳，吕布为爪牙', cities: ['luoyang', 'changan', 'anding', 'tianshui', 'wan', 'hanzhong'] },
+{ id: 'yuan', lord: '袁绍', desc: '盟主袁绍，河北兵强马壮', cities: ['ye', 'puyang', 'pingyuan', 'linzi', 'jinyang'] },
+{ id: 'wei', lord: '曹操', desc: '陈留起兵，矫诏讨贼', cities: ['chenliu', 'xu', 'pengcheng'] },
+{ id: 'shu', lord: '刘备', desc: '平原相刘备，兵微将寡', cities: ['xiapi'] },
+{ id: 'wu', lord: '孙坚', desc: '长沙太守，讨董先锋', cities: ['changsha', 'lingling', 'guiyang'] },
+{ id: 'liu', lord: '刘表', desc: '荆州刺史，单骑入荆州', cities: ['xiangyang', 'jiangling', 'jiangxia', 'wuling'] },
+{ id: 'ma', lord: '马腾', desc: '西凉马腾，遥相呼应', cities: ['wuwei', 'jiuquan', 'dunhuang'] },
+{ id: 'gong', lord: '公孙瓒', desc: '白马将军，镇守幽州', cities: ['beiping', 'xiangping'] },
+], genOverrides: { lvbu: { faction: 'dong', city: 'luoyang' }, diaochan: { faction: 'dong', city: 'luoyang' }, huanggai: { faction: 'wu', city: 'changsha' } } },
+{ id: 'qunxiong', name: '群雄割据', year: 201, desc: '官渡之后，曹操袁绍对峙北方，群雄各据一方。', forces: [
+{ id: 'yuan', lord: '袁绍', desc: '河北四州，兵多粮足', cities: ['ye', 'pingyuan', 'linzi', 'jinyang', 'beiping', 'xiangping'] },
+{ id: 'wei', lord: '曹操', desc: '挟天子令诸侯，中原在握', cities: ['xu', 'chenliu', 'luoyang', 'changan', 'wan', 'puyang', 'pengcheng', 'xiapi', 'shouchun', 'hefei', 'guangling', 'anding', 'tianshui'] },
+{ id: 'shu', lord: '刘备', desc: '寄人篱下，蛰伏荆州待时', cities: ['shangyong'] },
+{ id: 'wu', lord: '孙权', desc: '江东六郡，少年继位', cities: ['jianye', 'wujun', 'kuaiji', 'chaisang', 'yuzhang', 'lujiang', 'jianan', 'luling'] },
+{ id: 'liu', lord: '刘表', desc: '荆州八郡，带甲十万', cities: ['xiangyang', 'jiangling', 'jiangxia', 'wuling', 'changsha', 'lingling', 'guiyang'] },
+{ id: 'ma', lord: '马腾', desc: '西凉铁骑，虎视关中', cities: ['wuwei', 'jiuquan', 'dunhuang'] },
+], genOverrides: { huanggai: { faction: 'wu', city: 'jianye' } } },
+{ id: 'chibi', name: '赤壁之战', year: 209, desc: '曹操挥师南下，孙刘联盟，赤壁决战一触即发。', forces: [
+{ id: 'wei', lord: '曹操', desc: '北方一统，百万大军南下', cities: ['xiangping', 'beiping', 'jinyang', 'ye', 'pingyuan', 'linzi', 'puyang', 'chenliu', 'xu', 'pengcheng', 'xiapi', 'luoyang', 'changan', 'anding', 'tianshui', 'wan', 'shouchun', 'hefei', 'guangling', 'xiangyang', 'jiangling'] },
+{ id: 'shu', lord: '刘备', desc: '荆南四郡，卧龙出山', cities: ['jiangxia', 'changsha', 'wuling', 'lingling', 'guiyang', 'shangyong'] },
+{ id: 'wu', lord: '孙权', desc: '江东基业，周瑜挂帅', cities: ['jianye', 'wujun', 'kuaiji', 'chaisang', 'wuchang', 'yuzhang', 'lujiang', 'jianan', 'luling'] },
+{ id: 'ma', lord: '马腾', desc: '关中西凉，坐观虎斗', cities: ['wuwei', 'jiuquan', 'dunhuang'] },
+], genOverrides: { huanggai: { faction: 'wu', city: 'chaisang' } } },
+{ id: 'sanguo', name: '三国鼎立', year: 220, desc: '魏蜀吴三分天下，谁能一统江山？', forces: [
+{ id: 'wei', lord: '曹操', desc: '兵多将广，北方霸主', cities: INIT_CITIES.filter(c => c.owner === 'wei').map(c => c.id) },
+{ id: 'shu', lord: '刘备', desc: '五虎上将，仁义之师', cities: INIT_CITIES.filter(c => c.owner === 'shu').map(c => c.id) },
+{ id: 'wu', lord: '孙权', desc: '江东子弟，水战无双', cities: INIT_CITIES.filter(c => c.owner === 'wu').map(c => c.id) },
+] },
+]
+type Screen = 'menu' | 'scenario' | 'lord' | 'settings' | 'gallery' | 'game'
+interface Settings { sound: boolean; difficulty: 'easy' | 'normal' | 'hard'; speed: 'slow' | 'normal' | 'fast' }
+
 type SoldierType = '步兵' | '弓兵' | '骑兵'
 type SkillElement = 'fire' | 'thunder' | 'sword'
 interface BattleUnit {
@@ -114,7 +166,7 @@ stype: SoldierType; phase: number; atkAnim: number; deadT: number; charged?: boo
 interface Particle { x: number; y: number; vx: number; vy: number; t: number; maxT: number; color: string; size: number }
 interface Arrow { x: number; y: number; vx: number; vy: number; side: 0 | 1; dmg: number }
 interface Battle {
-from: string; to: string; atkFaction: FactionId; defFaction: OwnerId
+from: string; to: string; atkFaction: OwnerId; defFaction: OwnerId
 atkQueue: string[]; defQueue: string[]; units: BattleUnit[]; energy: number; enemyEnergy: number
 log: string; over?: string; night: boolean
 particles: Particle[]; arrows: Arrow[]; banner: { text: string; t: number; color: string } | null
@@ -139,7 +191,12 @@ fire: ['#f97316', '#ef4444', '#facc15'], thunder: ['#facc15', '#fde047', '#fffff
 }
 
 export default function GamePage() {
-const [player, setPlayer] = useState<FactionId | null>(null)
+const [player, setPlayer] = useState<OwnerId | null>(null)
+const [screen, setScreen] = useState<Screen>('menu')
+const [scenario, setScenario] = useState<Scenario>(SCENARIOS[4])
+const [lordName, setLordName] = useState('')
+const [settings, setSettings] = useState<Settings>({ sound: true, difficulty: 'normal', speed: 'normal' })
+const [saveInfo, setSaveInfo] = useState<{ lord: string; scenario: string; turn: number; cities: number } | null>(null)
 const [cities, setCities] = useState<City[]>(INIT_CITIES)
 const [generals, setGenerals] = useState<General[]>(INIT_GENERALS)
 const [gold, setGold] = useState(600)
@@ -159,21 +216,59 @@ const myCities = player? cities.filter(c => c.owner === player): []
 const won = player!== null && myCities.length === cities.length
 const lost = player!== null && myCities.length === 0
 
-useEffect(() => {
+function refreshSaveInfo() {
 try {
 const raw = localStorage.getItem('sanguo-save-v2')
-if (raw) { const s = JSON.parse(raw); setPlayer(s.player); setCities(s.cities); setGenerals(s.generals); setGold(s.gold); setTurn(s.turn); setMsg('已读取存档，继续征战。')}
-} catch { /* ignore */}
-}, [])
-useEffect(() => {
-if (player) localStorage.setItem('sanguo-save-v2', JSON.stringify({ player, cities, generals, gold, turn}))
-}, [player, cities, generals, gold, turn])
-
-function start(f: FactionId) {
-setPlayer(f); setCities(INIT_CITIES); setGenerals(INIT_GENERALS); setGold(600); setTurn(1); setSel(INIT_CITIES.find(c => c.owner === f)?.id || null); setBattle(null)
-setMsg(`你选择了${FACTIONS[f].name}（${FACTIONS[f].lord}）。点自家城池内政，点相邻敌城出征。`)
+if (raw) { const sv = JSON.parse(raw); setSaveInfo({ lord: sv.lordName || FACTIONS[sv.player as OwnerId]?.lord || '君主', scenario: SCENARIOS.find(x => x.id === sv.scenarioId)?.name || '三国鼎立', turn: sv.turn || 1, cities: (sv.cities || []).filter((c: City) => c.owner === sv.player).length }); return }
+} catch { /* ignore */ }
+setSaveInfo(null)
 }
-function reset() { localStorage.removeItem('sanguo-save-v2'); setPlayer(null); setBattle(null); setSel(null)}
+useEffect(() => {
+refreshSaveInfo()
+try { const raw = localStorage.getItem('sanguo-settings'); if (raw) setSettings({ sound: true, difficulty: 'normal', speed: 'normal', ...JSON.parse(raw) }) } catch { /* ignore */ }
+// eslint-disable-next-line react-hooks/exhaustive-deps
+}, [])
+useEffect(() => { try { localStorage.setItem('sanguo-settings', JSON.stringify(settings)) } catch { /* ignore */ } }, [settings])
+useEffect(() => {
+if (player) localStorage.setItem('sanguo-save-v2', JSON.stringify({ player, cities, generals, gold, turn, scenarioId: scenario.id, lordName }))
+}, [player, cities, generals, gold, turn, scenario, lordName])
+function loadSave() {
+try {
+const raw = localStorage.getItem('sanguo-save-v2'); if (!raw) return
+const sv = JSON.parse(raw)
+setPlayer(sv.player); setCities(sv.cities); setGenerals(sv.generals); setGold(sv.gold); setTurn(sv.turn)
+setScenario(SCENARIOS.find(x => x.id === sv.scenarioId) || SCENARIOS[4]); setLordName(sv.lordName || FACTIONS[sv.player as OwnerId]?.lord || '')
+setSel((sv.cities as City[]).find(c => c.owner === sv.player)?.id || null); setBattle(null); setScreen('game')
+setMsg('已读取存档，继续征战。'); beep(660)
+} catch { /* ignore */ }
+}
+let audioCtx: AudioContext | null = null
+function beep(freq = 440) {
+if (!settings.sound || typeof window === 'undefined') return
+try {
+audioCtx = audioCtx || new AudioContext()
+const o = audioCtx.createOscillator(), g = audioCtx.createGain()
+o.frequency.value = freq; o.type = 'triangle'; g.gain.setValueAtTime(0.08, audioCtx.currentTime)
+g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18)
+o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.2)
+} catch { /* ignore */ }
+}
+function startScenario(sc: Scenario, force: ForceDef) {
+const ownerOf = (cityId: string): OwnerId => sc.forces.find(f => f.cities.includes(cityId))?.id || 'qun'
+setScenario(sc); setPlayer(force.id); setLordName(force.lord)
+setCities(INIT_CITIES.map(c => ({ ...c, owner: ownerOf(c.id) })))
+setGenerals(INIT_GENERALS.map(g => {
+const ov = sc.genOverrides?.[g.id]
+if (ov) return { ...g, faction: ov.faction, city: ov.city }
+return g.faction === 'free' ? g : { ...g, faction: ownerOf(g.city) }
+}))
+setGold(settings.difficulty === 'easy' ? 900 : settings.difficulty === 'hard' ? 400 : 600)
+setTurn(1); setSel(force.cities[0] || null); setBattle(null); setScreen('game')
+setMsg(`【${sc.name}·${sc.year}年】你扮演${force.lord}（${FACTIONS[force.id].name}），据有${force.cities.length}城。点自家城池内政，点相邻敌城出征，统一天下！`)
+beep(880)
+}
+function reset() { localStorage.removeItem('sanguo-save-v2'); setPlayer(null); setBattle(null); setSel(null); setSaveInfo(null); setScreen('menu') }
+function goMenu() { refreshSaveInfo(); setScreen('menu') }
 
 function internal(kind: 'recruit' | 'develop' | 'search') {
 if (!player ||!sel || battle) return
@@ -246,7 +341,7 @@ units: [], energy: 40, enemyEnergy: 20, log: `${from.name}军攻打${to.name}！
 }
 b.units = [...spawnSide(b.atkQueue, 0),...spawnSide(b.defQueue, 1)]
 if (!def.length) { finishBattle(b, true); return}
-setBattle(b); setMsg(b.log)
+setBattle(b); setMsg(b.log); beep(220)
 }
 
 function finishBattle(b: Battle, atkWon: boolean) {
@@ -315,7 +410,7 @@ units.forEach((u,i)=>{ if(u.gen && u.hp>0 && u.hp<prevHp[i] && !(u.animT&&u.anim
 units = units.filter(u => !(u.hp <= 0 && u.deadT > 12))
 let { atkQueue, defQueue, log } = b
 let energy = Math.min(100, b.energy + 1.5)
-let enemyEnergy = Math.min(100, b.enemyEnergy + 1.15)
+let enemyEnergy = Math.min(100, b.enemyEnergy + (settings.difficulty === 'hard' ? 1.5 : settings.difficulty === 'easy' ? 0.8 : 1.15))
 const alive = (side: 0 | 1) => units.some(u => u.side === side && u.hp > 0)
 const genAlive = (side: 0 | 1) => units.some(u => u.side === side && u.gen && u.hp > 0)
 // 敌将AI放技：技力够了就放，攒满放大招
@@ -348,10 +443,10 @@ atkQueue = checkSide(0, atkQueue); defQueue = checkSide(1, defQueue)
 const nb: Battle = { ...b, units, particles, arrows, banner: nbBanner, atkQueue, defQueue, log, energy, enemyEnergy, fx, shake: Math.max(shakeAdd, (b.shake || 0) - 1.4), flash: Math.max(flashAdd, (b.flash || 0) - 0.09) }
 if (!atkQueue.length || !defQueue.length) { setBattle(nb); finishBattle(nb, defQueue.length === 0 && atkQueue.length > 0); return }
 setBattle(nb)
-}, 100)
+}, settings.speed === 'fast' ? 55 : settings.speed === 'slow' ? 150 : 100)
 return () => clearInterval(timer)
 // eslint-disable-next-line react-hooks/exhaustive-deps
-}, [!!battle, battle?.over])
+}, [!!battle, battle?.over, settings.speed, settings.difficulty])
 
 function burst(x: number, y: number, colors: string[], n: number, power: number): Particle[] {
 return Array.from({ length: n }, () => {
@@ -498,7 +593,7 @@ if (dead) { ctx.globalAlpha = u.gen ? Math.max(0, 1 - Math.max(0,u.deadT-7) / 5)
 // 脚下影子
 ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, u.gen ? 27 : 15, u.gen ? 54 : 11, u.gen ? 8 : 3.4, 0, 0, 7); ctx.fill()
 if (u.gen) {
-const cavImg = faction === 'qun' ? null : cavSprite(faction)
+const cavImg = faction === 'wei' || faction === 'shu' || faction === 'wu' ? cavSprite(faction) : null
 if (cavImg) {
 // ===== 骑将图集（Codex素材）：按势力/朝向/状态播clip，0.28倍，脚底锚点对齐 =====
 const gallop2 = Math.sin(u.phase * 1.6) * 7
@@ -848,7 +943,7 @@ if (!player || battle) return
 const income = myCities.reduce((s, c) => s + c.dev * 40, 0)
 setGold(g => g + income); setTurn(t => t + 1)
 // 敌方成长：兵力恢复
-setGenerals(gs => gs.map(g => ({...g, troops: Math.min(220, g.troops + (g.faction === player? 6: 14)), hp: 100})))
+setGenerals(gs => gs.map(g => ({...g, troops: Math.min(220, g.troops + (g.faction === player? (settings.difficulty === 'easy' ? 10 : 6): (settings.difficulty === 'hard' ? 22 : settings.difficulty === 'easy' ? 8 : 14))), hp: 100})))
 setMsg(`第${turn + 1}回合：税收+${income}金。敌军也在扩军，抓紧进攻。`)
 }
 
@@ -857,27 +952,106 @@ const attackTargets = selCity && player && selCity.owner === player? selCity.lin
 
 return (
 <div className="min-h-full bg-amber-50 p-3 pb-28 md:p-6 md:pb-6 max-w-5xl mx-auto" style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}>
-<div className="flex items-center justify-between flex-wrap gap-2">
-<h1 className="text-2xl md:text-3xl font-black text-amber-900">三国群英传 · 网页版</h1>
-{player && <button type="button" onClick={reset} className="px-3 py-2 rounded-lg bg-white border text-sm">重开一局</button>}
+{screen !== 'game' || !player ? (
+<div className="max-w-2xl mx-auto">
+{screen === 'menu' && (
+<div className="rounded-3xl bg-stone-900 text-amber-50 shadow-2xl px-5 py-8 md:py-12 mt-2" style={{ background: 'linear-gradient(170deg,#292524,#1c1917 55%,#44403c)' }}>
+<div className="text-center text-amber-500 font-bold tracking-[0.5em] text-sm">群 雄 逐 鹿 · 天 下 一 统</div>
+<h1 className="text-center text-5xl md:text-6xl font-black tracking-widest mt-3 text-amber-100" style={{ textShadow: '0 3px 0 #92400e, 0 6px 18px rgba(0,0,0,.6)' }}>三国群英传</h1>
+<div className="text-center text-amber-400/90 font-bold mt-2">网 页 版</div>
+<div className="mt-8 space-y-3 max-w-sm mx-auto">
+<button type="button" onClick={() => { beep(660); setScreen('scenario') }} className="w-full min-h-[60px] py-4 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-2xl font-black tracking-widest shadow touch-manipulation active:scale-[.98] border border-amber-500/60">开始游戏</button>
+<button type="button" onClick={loadSave} disabled={!saveInfo} className="w-full min-h-[60px] py-4 rounded-xl bg-stone-700 hover:bg-stone-600 text-white text-2xl font-black tracking-widest shadow touch-manipulation active:scale-[.98] disabled:opacity-40 border border-stone-500/60">读取进度{saveInfo && <span className="block text-xs font-normal tracking-normal text-amber-200 mt-1">{saveInfo.scenario} · {saveInfo.lord} · 第{saveInfo.turn}回合 · {saveInfo.cities}城</span>}</button>
+<button type="button" onClick={() => { beep(520); setScreen('gallery') }} className="w-full min-h-[60px] py-4 rounded-xl bg-stone-700 hover:bg-stone-600 text-white text-2xl font-black tracking-widest shadow touch-manipulation active:scale-[.98] border border-stone-500/60">武将图鉴</button>
+<button type="button" onClick={() => { beep(520); setScreen('settings') }} className="w-full min-h-[60px] py-4 rounded-xl bg-stone-700 hover:bg-stone-600 text-white text-2xl font-black tracking-widest shadow touch-manipulation active:scale-[.98] border border-stone-500/60">设定</button>
+<a href="/" className="block w-full min-h-[60px] py-4 rounded-xl bg-stone-800 hover:bg-stone-700 text-stone-300 text-2xl font-black tracking-widest shadow text-center touch-manipulation active:scale-[.98] border border-stone-600/60">退出游戏</a>
 </div>
-<p className="text-sm text-amber-800 mt-1">内政 → 出征 → 横版战斗放武将技 → 占城统一。最小可玩版，后续慢慢加内容。</p>
-
-{!player? (
-<div className="grid md:grid-cols-3 gap-3 mt-5">
-{(['wei','shu','wu'] as FactionId[]).map(f => (
-<button type="button" key={f} onClick={() => start(f)} className="rounded-2xl p-5 text-left text-white shadow active:scale-[.98]" style={{ background: FACTIONS[f].color}}>
-<div className="text-4xl font-black">{FACTIONS[f].name}</div>
-<div className="mt-1 font-bold">君主：{FACTIONS[f].lord}</div>
-<div className="text-sm opacity-90">{FACTIONS[f].desc}</div>
-<div className="text-sm mt-2">{INIT_GENERALS.filter(g => g.faction === f).map(g => g.name).join('、')}</div>
+<p className="text-center text-stone-400 text-xs mt-8">内政 → 出征 → 横版战斗放武将技 → 占城统一 · 进度自动保存</p>
+</div>
+)}
+{screen === 'scenario' && (
+<div className="mt-2">
+<div className="flex items-center gap-3"><button type="button" onClick={goMenu} className="px-4 py-2.5 rounded-lg bg-white border font-bold touch-manipulation active:scale-95">← 返回</button><h2 className="text-2xl md:text-3xl font-black text-amber-900">选择剧本</h2></div>
+<div className="space-y-3 mt-4">
+{SCENARIOS.map(sc => (
+<button type="button" key={sc.id} onClick={() => { beep(660); setScenario(sc); setScreen('lord') }} className="w-full text-left rounded-2xl bg-stone-900 text-amber-50 p-5 shadow touch-manipulation active:scale-[.99] border border-amber-800/50">
+<div className="flex items-baseline gap-3 flex-wrap"><span className="text-3xl font-black tracking-wide">{sc.name}</span><span className="text-amber-400 font-bold">{sc.year}年</span><span className="text-stone-400 text-sm">{sc.forces.length}位君主可选</span></div>
+<div className="text-stone-300 mt-1.5">{sc.desc}</div>
+<div className="flex gap-1.5 flex-wrap mt-3">{sc.forces.map(f => <span key={f.id} className="px-2 py-1 rounded-md text-white text-xs font-black" style={{ background: FACTIONS[f.id].color }}>{f.lord} {f.cities.length}城</span>)}</div>
 </button>
 ))}
 </div>
-): (
+</div>
+)}
+{screen === 'lord' && (
+<div className="mt-2">
+<div className="flex items-center gap-3"><button type="button" onClick={() => setScreen('scenario')} className="px-4 py-2.5 rounded-lg bg-white border font-bold touch-manipulation active:scale-95">← 返回</button><h2 className="text-2xl md:text-3xl font-black text-amber-900">选择君主</h2><span className="text-amber-800 font-bold">{scenario.name} · {scenario.year}年</span></div>
+<div className="grid md:grid-cols-2 gap-3 mt-4">
+{scenario.forces.map(f => { const gens = INIT_GENERALS.filter(g => g.faction !== 'free' && f.cities.includes(g.city)); const stars = f.cities.length >= 10 ? '★☆☆☆☆ 开局简单' : f.cities.length >= 6 ? '★★☆☆☆' : f.cities.length >= 3 ? '★★★☆☆' : f.cities.length >= 2 ? '★★★★☆' : '★★★★★ 地狱开局'
+return (
+<button type="button" key={f.id} onClick={() => startScenario(scenario, f)} className="rounded-2xl p-5 text-left text-white shadow touch-manipulation active:scale-[.98]" style={{ background: FACTIONS[f.id].color }}>
+<div className="flex items-baseline justify-between gap-2"><span className="text-4xl font-black">{f.lord}</span><span className="font-black text-lg">{FACTIONS[f.id].name} · {f.cities.length}城</span></div>
+<div className="mt-1 font-bold opacity-95">{f.desc}</div>
+<div className="text-sm mt-2 opacity-90">武将：{gens.slice(0, 8).map(g => g.name).join('、')}{gens.length > 8 ? ` 等${gens.length}人` : ''}</div>
+<div className="text-sm mt-2 font-bold text-amber-100">{stars}</div>
+</button>) })}
+</div>
+</div>
+)}
+{screen === 'settings' && (
+<div className="mt-2">
+<div className="flex items-center gap-3"><button type="button" onClick={goMenu} className="px-4 py-2.5 rounded-lg bg-white border font-bold touch-manipulation active:scale-95">← 返回</button><h2 className="text-2xl md:text-3xl font-black text-amber-900">设定</h2></div>
+<div className="bg-white rounded-2xl border shadow p-5 mt-4 space-y-6">
+<div>
+<div className="font-black text-lg">音效</div>
+<button type="button" onClick={() => setSettings(s => ({ ...s, sound: !s.sound }))} className={`mt-2 min-h-[52px] px-6 py-3 rounded-xl font-black text-white touch-manipulation active:scale-95 ${settings.sound ? 'bg-green-600' : 'bg-stone-400'}`}>{settings.sound ? '音效：开' : '音效：关'}</button>
+</div>
+<div>
+<div className="font-black text-lg">难度<span className="text-sm font-normal text-stone-500 ml-2">影响开局金钱与敌军成长</span></div>
+<div className="grid grid-cols-3 gap-2 mt-2">
+{([['easy', '简单'], ['normal', '普通'], ['hard', '困难']] as const).map(([v, label]) => (
+<button type="button" key={v} onClick={() => setSettings(s => ({ ...s, difficulty: v }))} className={`min-h-[52px] py-3 rounded-xl font-black touch-manipulation active:scale-95 ${settings.difficulty === v ? 'bg-amber-700 text-white' : 'bg-stone-100 border'}`}>{label}</button>
+))}
+</div>
+</div>
+<div>
+<div className="font-black text-lg">战斗速度</div>
+<div className="grid grid-cols-3 gap-2 mt-2">
+{([['slow', '慢'], ['normal', '普通'], ['fast', '快']] as const).map(([v, label]) => (
+<button type="button" key={v} onClick={() => setSettings(s => ({ ...s, speed: v }))} className={`min-h-[52px] py-3 rounded-xl font-black touch-manipulation active:scale-95 ${settings.speed === v ? 'bg-amber-700 text-white' : 'bg-stone-100 border'}`}>{label}</button>
+))}
+</div>
+</div>
+<p className="text-sm text-stone-500">设定自动保存，下次打开游戏仍然有效。</p>
+</div>
+</div>
+)}
+{screen === 'gallery' && (
+<div className="mt-2">
+<div className="flex items-center gap-3"><button type="button" onClick={goMenu} className="px-4 py-2.5 rounded-lg bg-white border font-bold touch-manipulation active:scale-95">← 返回</button><h2 className="text-2xl md:text-3xl font-black text-amber-900">武将图鉴</h2><span className="text-amber-800 font-bold">共{INIT_GENERALS.length}人</span></div>
+<div className="grid grid-cols-2 md:grid-cols-3 gap-2 mt-4">
+{[...INIT_GENERALS].sort((a, b) => b.force + b.intel - a.force - a.intel).map(g => (
+<div key={g.id} className="bg-white rounded-xl border shadow-sm p-3">
+<div className="flex items-baseline justify-between"><span className="font-black text-lg">{g.name}</span><span className="text-[11px] px-1.5 py-0.5 rounded font-bold text-white" style={{ background: g.faction === 'free' ? '#a8a29e' : FACTIONS[g.faction].color }}>{g.faction === 'free' ? '在野' : FACTIONS[g.faction].name}</span></div>
+<div className="text-sm mt-1">武<b>{g.force}</b> 智<b>{g.intel}</b> · {g.type}</div>
+<div className="text-xs text-amber-800 font-bold mt-0.5">「{g.skill}」</div>
+</div>
+))}
+</div>
+</div>
+)}
+</div>
+) : (
 <>
+<div className="flex items-center justify-between flex-wrap gap-2">
+<h1 className="text-2xl md:text-3xl font-black text-amber-900">三国群英传 · {scenario.name}</h1>
+<div className="flex gap-2">
+<button type="button" onClick={goMenu} className="px-3 py-2 rounded-lg bg-white border text-sm font-bold touch-manipulation active:scale-95">主菜单</button>
+<button type="button" onClick={reset} className="px-3 py-2 rounded-lg bg-white border text-sm touch-manipulation active:scale-95">重开一局</button>
+</div>
+</div>
 <div className="flex gap-2 mt-4 flex-wrap text-sm font-bold">
-<span className="px-3 py-2 rounded-lg text-white" style={{ background: FACTIONS[player].color}}>{FACTIONS[player].name} · {FACTIONS[player].lord}</span>
+<span className="px-3 py-2 rounded-lg text-white" style={{ background: FACTIONS[player].color}}>{FACTIONS[player].name} · {lordName || FACTIONS[player].lord}</span>
 <span className="px-3 py-2 rounded-lg bg-white border">回合 {turn}</span>
 <span className="px-3 py-2 rounded-lg bg-white border">金钱 {gold}</span>
 <span className="px-3 py-2 rounded-lg bg-white border">城池 {myCities.length}/{cities.length}</span>
@@ -927,7 +1101,7 @@ return <button type="button" key={tier} onClick={() => castSkill(tier)} disabled
 )))}
 </svg>
 <div className="absolute top-2 left-2 flex gap-1.5 text-[11px] font-black pointer-events-none z-30">
-{(['wei','shu','wu','qun'] as OwnerId[]).map(f => (
+{(Object.keys(FACTIONS) as OwnerId[]).filter(f => cities.some(c => c.owner === f)).map(f => (
 <span key={f} className="px-2 py-1 rounded-md text-white shadow" style={{ background: FACTIONS[f].color }}>{FACTIONS[f].name} {cities.filter(c => c.owner === f).length}城</span>
 ))}
 </div>
