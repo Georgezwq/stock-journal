@@ -4,7 +4,8 @@
 * 规划：大地图(12城+道路) → 选势力 → 内政(征兵/开发/搜索) → 出征攻城
 * → 横版战斗(武将带兵对冲/士兵自动攻击/武将技/淘汰换将) → 占城 → 统一胜利
 * 纯前端状态 + localStorage 存档；美术全 CSS/Canvas，无外部图片。
-* 后续可加：更多武将技能、阵型、兵种相克、军师技、存档槽。
+* 战斗v2：步/弓/骑兵种相克、弓兵抛射、骑兵冲锋、三档武将技(小技/大技/必杀)+粒子特效、士兵动画、昼夜战场、敌将AI放技。
+* 后续可加：阵型、军师技、中国地图、存档槽。
 */
 import { useEffect, useMemo, useRef, useState} from 'react'
 
@@ -46,13 +47,29 @@ G('ganning', '甘宁', 'wu', 'wuchang', 93, 58, '骑兵', '百骑劫营'), G('ta
 G('lvmeng', '吕蒙', 'wu', 'changsha', 84, 88, '步兵', '白衣渡江'), G('luxun', '陆逊', 'wu', 'wuchang', 68, 95, '弓兵', '夷陵火烧'),
 G('huanggai', '黄盖', 'free', 'changsha', 86, 72, '步兵', '苦肉计', 80), G('weiyan', '魏延', 'free', 'hanzhong', 90, 69, '枪兵', '子午奇谋', 80),
 ]
-const SKILL_FX: Record<string, string> = {}
-INIT_GENERALS.forEach(g => { SKILL_FX[g.skill] = g.type === '弓兵'? '万箭齐发': g.type === '骑兵'? '铁骑冲锋': '横扫千军'})
 
-interface BattleUnit { side: 0 | 1; x: number; y: number; hp: number; gen?: boolean; name?: string; skill?: string; force: number; atkCd: number}
+type SoldierType = '步兵' | '弓兵' | '骑兵'
+type SkillElement = 'fire' | 'thunder' | 'sword'
+interface BattleUnit {
+side: 0 | 1; x: number; y: number; hp: number; maxHp: number
+gen?: boolean; name?: string; skill?: string; force: number; intel: number; atkCd: number
+stype: SoldierType; phase: number; atkAnim: number; deadT: number; charged?: boolean
+}
+interface Particle { x: number; y: number; vx: number; vy: number; t: number; maxT: number; color: string; size: number }
+interface Arrow { x: number; y: number; vx: number; vy: number; side: 0 | 1; dmg: number }
 interface Battle {
 from: string; to: string; atkFaction: FactionId; defFaction: FactionId
-atkQueue: string[]; defQueue: string[]; units: BattleUnit[]; energy: number; log: string; over?: string; fx: { x: number; t: number; color: string}[]
+atkQueue: string[]; defQueue: string[]; units: BattleUnit[]; energy: number; enemyEnergy: number
+log: string; over?: string; night: boolean
+particles: Particle[]; arrows: Arrow[]; banner: { text: string; t: number; color: string } | null
+}
+// 兵种相克：骑克弓、弓克步、步克骑
+const COUNTER: Record<SoldierType, SoldierType> = { '骑兵': '弓兵', '弓兵': '步兵', '步兵': '骑兵' }
+function counterMul(atk: SoldierType, def: SoldierType) { return COUNTER[atk] === def ? 1.6 : COUNTER[def] === atk ? 0.65 : 1 }
+function skillElement(g: { intel: number; force: number }): SkillElement { return g.intel >= 90 ? 'fire' : g.force >= 94 ? 'thunder' : 'sword' }
+const ELEMENT_NAME: Record<SkillElement, string> = { fire: '烈火', thunder: '雷霆', sword: '剑气' }
+const ELEMENT_COLORS: Record<SkillElement, string[]> = {
+fire: ['#f97316', '#ef4444', '#facc15'], thunder: ['#facc15', '#fde047', '#ffffff'], sword: ['#22d3ee', '#a5f3fc', '#ffffff'],
 }
 
 export default function GamePage() {
@@ -123,9 +140,26 @@ setMsg(`搜索${city.name}，获得金钱${found}。`)
 
 function spawnSide(queue: string[], side: 0 | 1): BattleUnit[] {
 const g = generals.find(x => x.id === queue[0]); if (!g) return []
-const units: BattleUnit[] = [{ side, x: side === 0? 60: 740, y: 150, hp: g.hp + g.force, gen: true, name: g.name, skill: g.skill, force: g.force, atkCd: 0}]
-const n = Math.min(24, Math.max(4, Math.round(g.troops / 8)))
-for (let i = 0; i < n; i++) units.push({ side, x: (side === 0? 30: 770) + (side === 0? 1: -1) * (i % 6) * 16, y: 90 + Math.floor(i / 6) * 34, hp: 30, force: 50, atkCd: Math.random() * 10})
+const dir = side === 0 ? 1 : -1
+const genHp = g.hp + g.force * 1.6
+const units: BattleUnit[] = [{
+side, x: side === 0 ? 90 : 710, y: 168, hp: genHp, maxHp: genHp, gen: true, name: g.name, skill: g.skill,
+force: g.force, intel: g.intel, atkCd: 0, stype: g.type === '枪兵' ? '步兵' : g.type, phase: Math.random() * 6, atkAnim: 0, deadT: 0,
+}]
+// 兵种构成：主将兵种占一半，其余两兵种均分
+const main: SoldierType = g.type === '枪兵' ? '步兵' : g.type
+const others = (['步兵', '弓兵', '骑兵'] as SoldierType[]).filter(t => t !== main)
+const n = Math.min(30, Math.max(6, Math.round(g.troops / 7)))
+for (let i = 0; i < n; i++) {
+const stype: SoldierType = i % 2 === 0 ? main : others[i % 4 === 1 ? 0 : 1]
+const hp = stype === '骑兵' ? 42 : stype === '弓兵' ? 24 : 34
+const row = Math.floor(i / 6), col = i % 6
+units.push({
+side, x: (side === 0 ? 40 : 760) + dir * col * 17 + (stype === '弓兵' ? -dir * 26 : 0),
+y: 108 + row * 30 + (col % 2) * 7, hp, maxHp: hp, force: 50, intel: 50,
+atkCd: Math.random() * 12, stype, phase: Math.random() * 6, atkAnim: 0, deadT: 0,
+})
+}
 return units
 }
 
@@ -138,7 +172,7 @@ if (!atk.length) return setMsg(`${from.name}无将驻守，无法出征。`)
 const b: Battle = {
 from: sel, to: toId, atkFaction: player, defFaction: to.owner,
 atkQueue: atk.map(g => g.id), defQueue: def.map(g => g.id),
-units: [], energy: 30, log: `${from.name}军攻打${to.name}！`, fx: [],
+units: [], energy: 40, enemyEnergy: 20, log: `${from.name}军攻打${to.name}！`, night: Math.random() < 0.35, particles: [], arrows: [], banner: null,
 }
 b.units = [...spawnSide(b.atkQueue, 0),...spawnSide(b.defQueue, 1)]
 if (!def.length) { finishBattle(b, true); return}
@@ -163,77 +197,254 @@ useEffect(() => {
 if (!battle || battle.over) return
 const timer = setInterval(() => {
 const b = battleRef.current; if (!b || b.over) return
-const units = b.units.map(u => ({...u}))
-const fx = b.fx.filter(f => f.t > 0).map(f => ({...f, t: f.t - 1}))
+let units = b.units.map(u => ({ ...u }))
+let particles = b.particles.filter(pt => pt.t > 0).map(pt => ({ ...pt, x: pt.x + pt.vx, y: pt.y + pt.vy, vy: pt.vy + (pt.color === '#f97316' || pt.color === '#ef4444' ? -0.12 : 0.08), t: pt.t - 1 }))
+let arrows = b.arrows.map(a => ({ ...a, x: a.x + a.vx, y: a.y + a.vy, vy: a.vy + 0.55 }))
+const banner = b.banner && b.banner.t > 0 ? { ...b.banner, t: b.banner.t - 1 } : null
+// 箭矢命中
+for (const a of arrows) {
+const hit = units.find(u => u.side !== a.side && u.hp > 0 && Math.abs(u.x - a.x) < 13 && Math.abs(u.y - 12 - a.y) < 24)
+if (hit) { hit.hp -= a.dmg * counterMul('弓兵', hit.stype); a.y = 9999 }
+}
+arrows = arrows.filter(a => a.y < 290 && a.x > -20 && a.x < 820)
 for (const u of units) {
-if (u.hp <= 0) continue
-const foes = units.filter(e => e.side!== u.side && e.hp > 0)
+if (u.hp <= 0) { u.deadT++; continue }
+if (u.atkAnim > 0) u.atkAnim--
+const foes = units.filter(e => e.side !== u.side && e.hp > 0)
 if (!foes.length) break
-const target = foes.reduce((a, e) => Math.abs(e.x - u.x) < Math.abs(a.x - u.x)? e: a)
+const target = foes.reduce((acc, e) => Math.abs(e.x - u.x) + Math.abs(e.y - u.y) * 0.4 < Math.abs(acc.x - u.x) + Math.abs(acc.y - u.y) * 0.4 ? e : acc)
 const dist = Math.abs(target.x - u.x)
-if (dist > (u.gen? 34: 22)) u.x += (u.side === 0? 1: -1) * (u.gen? 1.6: 2.2)
-else if (u.atkCd-- <= 0) {
-u.atkCd = u.gen? 14: 20
-target.hp -= (u.gen? 4 + u.force / 12: 3) * (0.7 + Math.random() * 0.6)
+const dir = u.side === 0 ? 1 : -1
+const range = u.gen ? 40 : u.stype === '弓兵' ? 175 : 26
+const speed = u.gen ? 1.7 : u.stype === '骑兵' ? 4.4 : u.stype === '弓兵' ? 1.9 : 2.3
+if (dist > range) {
+u.x += dir * speed
+u.y += Math.sign(target.y - u.y) * Math.min(1.1, Math.abs(target.y - u.y) * 0.05)
+u.phase += speed * 0.16
+} else if (u.atkCd-- <= 0) {
+u.atkAnim = 6
+if (!u.gen && u.stype === '弓兵') {
+u.atkCd = 26
+const flight = Math.max(10, dist / 11)
+arrows.push({ x: u.x + dir * 10, y: u.y - 18, vx: dir * 11, vy: -flight * 0.55, side: u.side, dmg: 5.5 * (0.8 + Math.random() * 0.5) })
+} else {
+u.atkCd = u.gen ? 13 : u.stype === '骑兵' ? 17 : 20
+let dmg = (u.gen ? 5 + u.force / 9 : u.stype === '骑兵' ? 6.5 : 4.2) * (0.7 + Math.random() * 0.6)
+if (!u.gen) dmg *= counterMul(u.stype, target.stype)
+if (!u.gen && u.stype === '骑兵' && !u.charged) { dmg *= 1.9; u.charged = true; particles.push(...burst(target.x, target.y - 14, ['#facc15', '#ffffff'], 8, 2.4)) }
+target.hp -= dmg
+particles.push(...burst(target.x, target.y - 14, ['#ffffff', '#fca5a5'], 3, 1.6))
 }
 }
-let { atkQueue, defQueue, log} = b
+}
+units = units.filter(u => !(u.hp <= 0 && u.deadT > 12))
+let { atkQueue, defQueue, log } = b
+let energy = Math.min(100, b.energy + 1.5)
+let enemyEnergy = Math.min(100, b.enemyEnergy + 1.15)
 const alive = (side: 0 | 1) => units.some(u => u.side === side && u.hp > 0)
 const genAlive = (side: 0 | 1) => units.some(u => u.side === side && u.gen && u.hp > 0)
+// 敌将AI放技：技力够了就放，攒满放大招
+const enemyGen = units.find(u => u.side === 1 && u.gen && u.hp > 0)
+let nbBanner = banner
+if (enemyGen && enemyEnergy >= 62) {
+const tier = enemyEnergy >= 98 ? 3 : 2
+const res = applySkill(units, 1, enemyGen, tier)
+units = res.units; particles.push(...res.particles); nbBanner = res.banner
+log = `${enemyGen.name}发动${tier === 3 ? '必杀' : '大技'}「${enemyGen.skill}」！`
+enemyEnergy = 0
+}
 // 淘汰换将：武将阵亡或士兵全灭则换下一将
 const checkSide = (side: 0 | 1, queue: string[]) => {
-if (queue.length && (!genAlive(side) ||!alive(side))) {
+if (queue.length && (!genAlive(side) || !alive(side))) {
 const fallen = generals.find(g => g.id === queue[0])
-log = `${fallen?.name || ''}败退，${queue.length > 1? '下一将出战！': '无人可战！'}`
+log = `${fallen?.name || ''}败退，${queue.length > 1 ? '下一将出战！' : '无人可战！'}`
 const rest = queue.slice(1)
-for (let i = units.length - 1; i >= 0; i--) if (units[i].side === side) units.splice(i, 1)
+units = units.filter(u => u.side !== side)
 if (rest.length) units.push(...spawnSide(rest, side))
 return rest
 }
 return queue
 }
 atkQueue = checkSide(0, atkQueue); defQueue = checkSide(1, defQueue)
-const nb: Battle = {...b, units, fx, atkQueue, defQueue, log, energy: Math.min(100, b.energy + 1.2)}
-if (!atkQueue.length ||!defQueue.length) { setBattle(nb); finishBattle(nb, defQueue.length === 0 && atkQueue.length > 0); return}
+const nb: Battle = { ...b, units, particles, arrows, banner: nbBanner, atkQueue, defQueue, log, energy, enemyEnergy }
+if (!atkQueue.length || !defQueue.length) { setBattle(nb); finishBattle(nb, defQueue.length === 0 && atkQueue.length > 0); return }
 setBattle(nb)
 }, 100)
 return () => clearInterval(timer)
 // eslint-disable-next-line react-hooks/exhaustive-deps
 }, [!!battle, battle?.over])
 
+function burst(x: number, y: number, colors: string[], n: number, power: number): Particle[] {
+return Array.from({ length: n }, () => {
+const a = Math.random() * Math.PI * 2, sp = (0.6 + Math.random()) * power
+return { x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, t: 9 + Math.random() * 8, maxT: 17, color: colors[Math.floor(Math.random() * colors.length)], size: 2 + Math.random() * 3.5 }
+})
+}
+
+// 武将技结算：tier 1小技 2大技 3必杀，元素决定特效
+function applySkill(unitsIn: BattleUnit[], side: 0 | 1, gen: BattleUnit, tier: 1 | 2 | 3) {
+const element = skillElement(gen)
+const power = (gen.force + gen.intel) / 2
+const base = tier === 1 ? 16 : tier === 2 ? 30 : 52
+const dmg = base * (0.65 + power / 130)
+const units = unitsIn.map(u => {
+if (u.side === side || u.hp <= 0) return u
+const falloff = tier === 1 && Math.abs(u.x - gen.x) > 330 ? 0.35 : 1
+return { ...u, hp: u.hp - dmg * falloff * (u.gen ? 0.55 : 1) }
+})
+const colors = ELEMENT_COLORS[element]
+const particles: Particle[] = []
+const foeX = side === 0 ? 600 : 200
+const count = tier === 1 ? 26 : tier === 2 ? 55 : 110
+for (let i = 0; i < count; i++) {
+const x = foeX + (Math.random() - 0.5) * (tier === 3 ? 560 : 380)
+particles.push(...burst(x, 90 + Math.random() * 150, colors, 1, tier === 3 ? 3.6 : 2.4))
+}
+if (element === 'thunder') for (let i = 0; i < tier * 4; i++) particles.push(...burst(foeX + (Math.random() - 0.5) * 460, 30 + Math.random() * 60, colors, 6, 1.2))
+const tierName = tier === 1 ? '小技' : tier === 2 ? '大技' : '必杀'
+return { units, particles, banner: { text: `${gen.name} · ${tierName}「${gen.skill}」${ELEMENT_NAME[element]}！`, t: 22, color: colors[0] } }
+}
+
 // 战斗绘制
 useEffect(() => {
-const cv = canvasRef.current; if (!cv ||!battle) return
+const cv = canvasRef.current; if (!cv || !battle) return
 const ctx = cv.getContext('2d'); if (!ctx) return
+const night = battle.night
 ctx.clearRect(0, 0, 800, 300)
-const grad = ctx.createLinearGradient(0, 0, 0, 300); grad.addColorStop(0, '#fde68a'); grad.addColorStop(0.7, '#f59e0b'); grad.addColorStop(1, '#92400e')
-ctx.fillStyle = grad; ctx.fillRect(0, 0, 800, 300)
-ctx.fillStyle = 'rgba(120,53,15,.55)'; ctx.fillRect(0, 248, 800, 52)
-ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(700, 52, 30, 0, 7); ctx.fill()
-for (const f of battle.fx) { ctx.fillStyle = f.color; ctx.globalAlpha = f.t / 12; ctx.beginPath(); ctx.arc(f.x, 150, 90 - f.t * 4, 0, 7); ctx.fill(); ctx.globalAlpha = 1}
-for (const u of battle.units) {
-if (u.hp <= 0) continue
-const color = FACTIONS[u.side === 0? battle.atkFaction: battle.defFaction].color
-const s = u.gen? 1.7: 1
+// 天空（昼/夜）
+const sky = ctx.createLinearGradient(0, 0, 0, 300)
+if (night) { sky.addColorStop(0, '#0f172a'); sky.addColorStop(0.65, '#1e293b'); sky.addColorStop(1, '#334155') }
+else { sky.addColorStop(0, '#bae6fd'); sky.addColorStop(0.6, '#fde68a'); sky.addColorStop(1, '#f59e0b') }
+ctx.fillStyle = sky; ctx.fillRect(0, 0, 800, 300)
+if (night) {
+ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(712, 46, 20, 0, 7); ctx.fill()
+ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(722, 40, 17, 0, 7); ctx.fill()
+ctx.fillStyle = 'rgba(255,255,255,.85)'
+for (let i = 0; i < 42; i++) ctx.fillRect((i * 173) % 800, (i * 67) % 120, 2, 2)
+} else {
+ctx.fillStyle = 'rgba(254,240,138,.95)'; ctx.beginPath(); ctx.arc(712, 48, 27, 0, 7); ctx.fill()
+ctx.fillStyle = 'rgba(255,255,255,.75)'
+for (const [cx, cy] of [[130, 44], [360, 30], [560, 58]] as const) { ctx.beginPath(); ctx.ellipse(cx, cy, 44, 13, 0, 0, 7); ctx.fill() }
+}
+// 远山
+ctx.fillStyle = night ? 'rgba(30,41,59,.9)' : 'rgba(120,113,108,.55)'
+ctx.beginPath(); ctx.moveTo(0, 238)
+for (const [mx, my] of [[90, 150], [190, 212], [300, 132], [420, 205], [540, 148], [650, 215], [800, 160]] as const) ctx.lineTo(mx, my)
+ctx.lineTo(800, 238); ctx.closePath(); ctx.fill()
+// 守方城墙（右侧）
+ctx.fillStyle = night ? '#1f2937' : '#78716c'; ctx.fillRect(748, 118, 52, 132)
+ctx.fillStyle = night ? '#111827' : '#57534e'
+for (let i = 0; i < 4; i++) ctx.fillRect(748 + i * 14, 104, 9, 16)
+ctx.fillRect(762, 196, 24, 54)
+ctx.fillStyle = FACTIONS[battle.defFaction].color; ctx.fillRect(766, 84, 3, 34)
+ctx.beginPath(); ctx.moveTo(769, 84); ctx.lineTo(796, 92); ctx.lineTo(769, 100); ctx.closePath(); ctx.fill()
+// 地面
+ctx.fillStyle = night ? '#292524' : '#92400e'; ctx.fillRect(0, 248, 800, 52)
+ctx.strokeStyle = night ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.18)'; ctx.lineWidth = 2
+for (let i = 0; i < 12; i++) { ctx.beginPath(); ctx.moveTo(i * 74 + 8, 262 + (i % 3) * 11); ctx.lineTo(i * 74 + 46, 262 + (i % 3) * 11); ctx.stroke() }
+// 箭矢
+ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2
+for (const a of battle.arrows) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - a.vx * 1.1, a.y - a.vy * 1.1); ctx.stroke() }
+// 单位（按y排序画出纵深）
+const sorted = [...battle.units].sort((a, b2) => a.y - b2.y)
+for (const u of sorted) {
+const faction = u.side === 0 ? battle.atkFaction : battle.defFaction
+const color = FACTIONS[faction].color
+const dir = u.side === 0 ? 1 : -1
+const dead = u.hp <= 0
+ctx.save()
+ctx.translate(u.x, u.y)
+if (dead) { ctx.globalAlpha = Math.max(0, 1 - u.deadT / 12); ctx.rotate(dir * Math.min(1.35, u.deadT * 0.22)) }
+const s2 = u.gen ? 2.15 : 1.08
+const swing = Math.sin(u.phase) * 6 * s2
+const atk = u.atkAnim > 0 ? Math.sin((6 - u.atkAnim) / 6 * Math.PI) : 0
+if (!u.gen && u.stype === '骑兵') {
+// 马
+ctx.fillStyle = '#44403c'
+ctx.beginPath(); ctx.ellipse(0, -6, 15, 7.5, 0, 0, 7); ctx.fill()
+ctx.beginPath(); ctx.ellipse(dir * 15, -13, 6, 4.5, dir * -0.5, 0, 7); ctx.fill()
+ctx.strokeStyle = '#44403c'; ctx.lineWidth = 3
+for (const lx of [-10, -4, 6, 12]) { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + (lx % 2 ? swing * 0.7 : -swing * 0.7), 13); ctx.stroke() }
+ctx.strokeStyle = '#292524'; ctx.lineWidth = 2.5
+ctx.beginPath(); ctx.moveTo(-dir * 15, -9); ctx.lineTo(-dir * 21, 2 + swing * 0.3); ctx.stroke()
+}
+// 腿（走动摆动）
+ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3.2 * s2; ctx.lineCap = 'round'
+const legBase = !u.gen && u.stype === '骑兵' ? -4 : 8 * s2
+ctx.beginPath(); ctx.moveTo(0, legBase - 8 * s2); ctx.lineTo(swing, legBase + 8 * s2); ctx.stroke()
+ctx.beginPath(); ctx.moveTo(0, legBase - 8 * s2); ctx.lineTo(-swing, legBase + 8 * s2); ctx.stroke()
+// 身（势力色甲）
 ctx.fillStyle = color
-ctx.beginPath(); ctx.arc(u.x, u.y - 14 * s, 7 * s, 0, 7); ctx.fill() // 头
-ctx.fillRect(u.x - 6 * s, u.y - 8 * s, 12 * s, 20 * s) // 身
-ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 2 * s
-ctx.beginPath(); ctx.moveTo(u.x + (u.side === 0? 8: -8) * s, u.y - 6 * s); ctx.lineTo(u.x + (u.side === 0? 20: -20) * s, u.y - 18 * s); ctx.stroke() // 武器
+const bodyY = !u.gen && u.stype === '骑兵' ? -26 : -9 * s2
+ctx.beginPath(); ctx.roundRect(-6.5 * s2, bodyY, 13 * s2, 19 * s2, 4 * s2); ctx.fill()
+ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(-6.5 * s2, bodyY + 11 * s2, 13 * s2, 3 * s2)
+// 头+盔
+ctx.fillStyle = '#fcd9b8'; ctx.beginPath(); ctx.arc(0, bodyY - 6 * s2, 6.4 * s2, 0, 7); ctx.fill()
+ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, bodyY - 7.5 * s2, 6.8 * s2, Math.PI, 0); ctx.fill()
+ctx.fillRect(-1.4 * s2, bodyY - 17 * s2, 2.8 * s2, 5 * s2)
+// 武器（攻击动作挥砍/拉弓）
+ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 2.4 * s2
+if (!u.gen && u.stype === '弓兵') {
+ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6
+ctx.beginPath(); ctx.arc(dir * 10, bodyY + 6, 11, -1.25, 1.25, dir < 0); ctx.stroke()
+ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1
+ctx.beginPath(); ctx.moveTo(dir * 10 + Math.cos(-1.25) * 11 * dir, bodyY + 6 - 10); ctx.lineTo(dir * 10 + Math.cos(1.25) * 11 * dir, bodyY + 6 + 10); ctx.stroke()
+} else {
+const reach = (u.gen ? 27 : u.stype === '骑兵' ? 25 : 19) * (u.gen ? 1 : s2)
+const ang = -0.9 + atk * 1.7
+ctx.beginPath(); ctx.moveTo(dir * 6 * s2, bodyY + 5 * s2)
+ctx.lineTo(dir * 6 * s2 + Math.cos(ang) * reach * dir, bodyY + 5 * s2 + Math.sin(ang) * reach); ctx.stroke()
+}
 if (u.gen) {
-ctx.fillStyle = '#111827'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'
-ctx.fillText(u.name || '', u.x, u.y - 34)
-ctx.fillStyle = '#dc2626'; ctx.fillRect(u.x - 26, u.y - 30, 52, 5)
-ctx.fillStyle = '#22c55e'; ctx.fillRect(u.x - 26, u.y - 30, 52 * Math.max(0, u.hp) / 200, 5)
+// 背后大旗：旗杆+势力色旗+势力字
+ctx.strokeStyle = '#292524'; ctx.lineWidth = 3
+ctx.beginPath(); ctx.moveTo(-dir * 13, 14); ctx.lineTo(-dir * 13, -66); ctx.stroke()
+ctx.fillStyle = color
+ctx.beginPath(); ctx.moveTo(-dir * 13, -66); ctx.lineTo(-dir * 13 + dir * 34, -57); ctx.lineTo(-dir * 13, -46); ctx.closePath(); ctx.fill()
+ctx.fillStyle = '#ffffff'; ctx.font = 'black 15px sans-serif'; ctx.textAlign = 'center'
+ctx.fillText(FACTIONS[faction].name, -dir * 13 + dir * 13, -51)
+}
+ctx.restore()
+if (u.gen && !dead) {
+// 名字+血条
+ctx.fillStyle = night ? '#ffffff' : '#111827'; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center'
+ctx.fillText(u.name || '', u.x, u.y - 82)
+ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(u.x - 30, u.y - 78, 60, 7)
+ctx.fillStyle = '#22c55e'; ctx.fillRect(u.x - 30, u.y - 78, 60 * Math.max(0, u.hp) / u.maxHp, 7)
+ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1; ctx.strokeRect(u.x - 30, u.y - 78, 60, 7)
 }
 }
+// 粒子特效
+for (const pt of battle.particles) {
+ctx.globalAlpha = Math.max(0, pt.t / pt.maxT)
+ctx.fillStyle = pt.color
+ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.size, 0, 7); ctx.fill()
+}
+ctx.globalAlpha = 1
+// 技能横幅
+if (battle.banner) {
+ctx.globalAlpha = Math.min(1, battle.banner.t / 8)
+ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, 18, 800, 46)
+ctx.fillStyle = battle.banner.color; ctx.font = 'black 27px sans-serif'; ctx.textAlign = 'center'
+ctx.fillText(battle.banner.text, 400, 51)
+ctx.globalAlpha = 1
+}
+// 双方剩余兵力
+const count = (side: 0 | 1) => battle.units.filter(u => u.side === side && u.hp > 0 && !u.gen).length
+ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'left'
+ctx.fillStyle = FACTIONS[battle.atkFaction].color; ctx.fillText(`${FACTIONS[battle.atkFaction].name}军 兵${count(0)} 将${battle.atkQueue.length}`, 12, 292)
+ctx.textAlign = 'right'
+ctx.fillStyle = FACTIONS[battle.defFaction].color; ctx.fillText(`将${battle.defQueue.length} 兵${count(1)} ${FACTIONS[battle.defFaction].name}军`, 788, 292)
 }, [battle])
 
-function castSkill() {
-const b = battleRef.current; if (!b || b.over || b.energy < 50) return
+function castSkill(tier: 1 | 2 | 3) {
+const b = battleRef.current; if (!b || b.over) return
+const cost = tier === 1 ? 30 : tier === 2 ? 60 : 100
+if (b.energy < cost) return
 const myGen = b.units.find(u => u.side === 0 && u.gen && u.hp > 0); if (!myGen) return
-const units = b.units.map(u => u.side === 1 && u.hp > 0? {...u, hp: u.hp - (u.gen? 26: 34)}: u)
-setBattle({...b, units, energy: b.energy - 50, log: `${myGen.name}发动武将技！${SKILL_FX[myGen.skill || ''] || ''}席卷敌阵！`, fx: [...b.fx, { x: 580, t: 12, color: '#f97316'}]})
+const res = applySkill(b.units, 0, myGen, tier)
+const tierName = tier === 1 ? '小技' : tier === 2 ? '大技' : '必杀'
+setBattle({ ...b, units: res.units, particles: [...b.particles, ...res.particles], banner: res.banner, energy: b.energy - cost, log: `${myGen.name}发动${tierName}「${myGen.skill}」！` })
 }
 
 function endTurn() {
@@ -283,15 +494,17 @@ return (
 <canvas ref={canvasRef} width={800} height={300} className="w-full rounded-2xl border shadow pointer-events-none" />
 <div className="flex items-center gap-2 mt-2">
 <div className="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden"><div className="h-full bg-orange-500 transition-all" style={{ width: `${battle.energy}%`}} /></div>
-<span className="text-xs font-bold">技力 {Math.floor(battle.energy)}</span>
+<span className="text-xs font-bold">我方技力 {Math.floor(battle.energy)} · 敌将技力 {Math.floor(battle.enemyEnergy)}</span>
 </div>
 <p className="text-sm mt-1 font-bold">{battle.log}</p>
 {battle.over? (
 <button type="button" onClick={() => setBattle(null)} className="mt-2 w-full py-4 rounded-xl bg-amber-700 text-white text-lg font-black">{battle.over} · 返回大地图</button>
 ): (
-<button type="button" onClick={castSkill} disabled={battle.energy < 50} className="mt-2 w-full min-h-[64px] py-4 rounded-xl bg-red-600 text-white text-lg font-black disabled:opacity-40 touch-manipulation active:scale-[.98]">
-发动武将技（需50技力）
-</button>
+<div className="grid grid-cols-3 gap-2 mt-2">
+<button type="button" onClick={() => castSkill(1)} disabled={battle.energy < 30} className="min-h-[64px] py-3 rounded-xl bg-amber-600 text-white font-black touch-manipulation active:scale-[.97] disabled:opacity-40">小技<span className="block text-xs font-normal">30技力</span></button>
+<button type="button" onClick={() => castSkill(2)} disabled={battle.energy < 60} className="min-h-[64px] py-3 rounded-xl bg-orange-600 text-white font-black touch-manipulation active:scale-[.97] disabled:opacity-40">大技<span className="block text-xs font-normal">60技力</span></button>
+<button type="button" onClick={() => castSkill(3)} disabled={battle.energy < 100} className="min-h-[64px] py-3 rounded-xl bg-red-600 text-white text-lg font-black touch-manipulation active:scale-[.97] disabled:opacity-40">必杀<span className="block text-xs font-normal">100技力</span></button>
+</div>
 )}
 </div>
 ): (
