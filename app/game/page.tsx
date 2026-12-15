@@ -433,61 +433,160 @@ ctx.save()
 ctx.translate(u.x, u.y)
 if (dead) { ctx.globalAlpha = Math.max(0, 1 - u.deadT / 12); ctx.rotate(dir * Math.min(1.35, u.deadT * 0.22)) }
 // 脚下影子
-ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, u.gen ? 26 : 15, u.gen ? 34 : 11, u.gen ? 7 : 3.4, 0, 0, 7); ctx.fill()
+ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, u.gen ? 27 : 15, u.gen ? 54 : 11, u.gen ? 8 : 3.4, 0, 0, 7); ctx.fill()
 if (u.gen) {
 // ===== 武将骑马大图 =====
 const gallop = Math.sin(u.phase * 1.6) * 7
 // 披风（身后飘动）
 ctx.fillStyle = dark
-ctx.beginPath(); ctx.moveTo(-dir * 4, -52)
-ctx.quadraticCurveTo(-dir * (34 + gallop), -44, -dir * (40 + gallop * 1.4), -12)
-ctx.quadraticCurveTo(-dir * 20, -20, -dir * 8, -26); ctx.closePath(); ctx.fill()
+ctx.beginPath(); ctx.moveTo(-dir * 4, -70)
+ctx.quadraticCurveTo(-dir * (38 + gallop), -62, -dir * (46 + gallop * 1.4), -24)
+ctx.quadraticCurveTo(-dir * 22, -34, -dir * 8, -42); ctx.closePath(); ctx.fill()
 // 大旗（背后）
 ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3.4
-ctx.beginPath(); ctx.moveTo(-dir * 17, 8); ctx.lineTo(-dir * 17, -96); ctx.stroke()
+ctx.beginPath(); ctx.moveTo(-dir * 19, 6); ctx.lineTo(-dir * 19, -122); ctx.stroke()
 ctx.fillStyle = color
-ctx.beginPath(); ctx.moveTo(-dir * 17, -96)
-ctx.quadraticCurveTo(-dir * 17 + dir * 26, -92 + gallop * 0.5, -dir * 17 + dir * 48, -84 + gallop)
-ctx.quadraticCurveTo(-dir * 17 + dir * 24, -76, -dir * 17, -70); ctx.closePath(); ctx.fill()
+ctx.beginPath(); ctx.moveTo(-dir * 19, -122)
+ctx.quadraticCurveTo(-dir * 19 + dir * 28, -118 + gallop * 0.5, -dir * 19 + dir * 52, -109 + gallop)
+ctx.quadraticCurveTo(-dir * 19 + dir * 26, -101, -dir * 19, -94); ctx.closePath(); ctx.fill()
 ctx.fillStyle = '#fff'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center'
-ctx.fillText(FACTIONS[faction].name, -dir * 17 + dir * 21, -78 + gallop * 0.4)
-// 马身
-const horse = faction === 'shu' ? '#f5f5f4' : faction === 'wu' ? '#7c2d12' : '#292524'
-ctx.fillStyle = horse
-ctx.beginPath(); ctx.ellipse(0, -14, 33, 14.5, 0, 0, 7); ctx.fill()
-ctx.beginPath(); ctx.ellipse(dir * 31, -30, 13, 7.5, dir * -0.62, 0, 7); ctx.fill() // 马颈头
-ctx.beginPath(); ctx.moveTo(dir * 40, -38); ctx.lineTo(dir * 44, -47); ctx.lineTo(dir * 46, -37); ctx.closePath(); ctx.fill() // 马耳
-ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(dir * 38, -33, 2.2, 0, 7); ctx.fill() // 马眼
-ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 5; ctx.lineCap = 'round' // 鬃毛
-ctx.beginPath(); ctx.moveTo(dir * 22, -40); ctx.quadraticCurveTo(dir * 14, -28, dir * 18, -16); ctx.stroke()
-ctx.lineWidth = 4.4 // 马尾
-ctx.beginPath(); ctx.moveTo(-dir * 32, -20); ctx.quadraticCurveTo(-dir * (44 + gallop), -6, -dir * (40 + gallop), 10); ctx.stroke()
-// 马腿（奔腾）
-ctx.strokeStyle = horse; ctx.lineWidth = 6
-for (const [lx, ph] of [[-24, 0], [-15, 2.4], [17, 3.4], [26, 5.6]] as const) {
-const sw = Math.sin(u.phase * 1.6 + ph) * 13
-ctx.beginPath(); ctx.moveTo(lx, -4); ctx.lineTo(lx + sw * 0.55, 9); ctx.lineTo(lx + sw, 23); ctx.stroke()
+ctx.fillText(FACTIONS[faction].name, -dir * 19 + dir * 23, -103 + gallop * 0.4)
+// ===== 高头大马（对标原版：流线马身/弓颈扬头/鬃毛马尾飘动/四腿关节奔腾/鞍具缰绳）=====
+const coat = faction === 'shu' ? '#e8e2d6' : faction === 'wu' ? '#8a4b21' : '#3a2e28'
+const coatDark = faction === 'shu' ? '#b8ab94' : faction === 'wu' ? '#5f3011' : '#1d1611'
+const coatLight = faction === 'shu' ? '#faf6ec' : faction === 'wu' ? '#b06a33' : '#5b4636'
+const maneC = faction === 'shu' ? '#4a3f30' : '#241207'
+const bob = Math.sin(u.phase * 1.6) * 2.2 // 奔腾起伏
+ctx.save(); ctx.translate(0, bob)
+const X = (v: number) => dir * v
+// 马尾（多股飘动，先画在身后）
+ctx.lineCap = 'round'
+for (let i = 0; i < 5; i++) {
+ctx.strokeStyle = i % 2 ? maneC : coatDark; ctx.lineWidth = 5.5 - i * 0.7
+ctx.beginPath(); ctx.moveTo(X(-40), -36 + i * 2)
+ctx.bezierCurveTo(X(-56 - gallop), -26 + i * 3, X(-64 - gallop * 1.3), -4 + i * 4, X(-58 - gallop) + (i - 2) * 3, 14 + i * 3)
+ctx.stroke()
 }
-ctx.fillStyle = '#fbbf24'; ctx.fillRect(-13, -30, 27, 7) // 鞍
-ctx.fillStyle = color; ctx.fillRect(-13, -24, 27, 9) // 鞍布
+// 马腿绘制：大腿粗→关节→小腿细→蹄，奔腾摆动
+const leg = (hipX: number, ph: number, front: boolean, far: boolean) => {
+const sw = Math.sin(u.phase * 1.6 + ph)
+const lift = Math.max(0, Math.cos(u.phase * 1.6 + ph)) * 9
+const kx = hipX + sw * (front ? 13 : 10) + (front ? 3 : -6) // 膝/飞节
+const ky = 2 - lift * 0.55
+const hx2 = hipX + sw * 19 + (front ? 1 : -2) // 蹄
+const hy2 = 25 - lift
+ctx.strokeStyle = far ? coatDark : coat; ctx.lineCap = 'round'
+ctx.lineWidth = front ? 10.5 : 13 // 大腿/前臂
+ctx.beginPath(); ctx.moveTo(X(hipX), -14); ctx.quadraticCurveTo(X(hipX + (front ? 2 : -5)), -4, X(kx), ky); ctx.stroke()
+ctx.lineWidth = 6.2 // 小腿
+ctx.beginPath(); ctx.moveTo(X(kx), ky); ctx.quadraticCurveTo(X(kx + sw * 4), (ky + hy2) / 2, X(hx2), hy2 - 3); ctx.stroke()
+ctx.fillStyle = '#17120e' // 马蹄
+ctx.beginPath(); ctx.ellipse(X(hx2 + 2.5), hy2 - 1.5, 5.2, 3.2, 0, 0, 7); ctx.fill()
+}
+leg(24, 3.6, true, true); leg(-24, 0.4, false, true) // 远侧腿（深色）
+// 马身：流线躯干，圆臀、微凹背、宽胸
+const bodyG = ctx.createLinearGradient(0, -46, 0, 0)
+bodyG.addColorStop(0, coatLight); bodyG.addColorStop(0.45, coat); bodyG.addColorStop(1, coatDark)
+ctx.fillStyle = bodyG
+ctx.beginPath()
+ctx.moveTo(X(-41), -30)
+ctx.bezierCurveTo(X(-42), -40, X(-34), -43, X(-22), -42) // 圆臀到腰
+ctx.bezierCurveTo(X(-6), -40.5, X(10), -41, X(24), -44) // 背线到鬐甲
+ctx.bezierCurveTo(X(36), -42, X(43), -34, X(43), -24) // 肩/胸
+ctx.bezierCurveTo(X(43), -13, X(36), -7, X(26), -6) // 胸到腹
+ctx.bezierCurveTo(X(8), -3.5, X(-14), -3.5, X(-28), -7) // 腹线
+ctx.bezierCurveTo(X(-39), -10, X(-42), -18, X(-41), -30) // 后腹到臀
+ctx.closePath(); ctx.fill()
+// 肌肉线条：肩胛/后臀/肋腹高光与暗部
+ctx.strokeStyle = 'rgba(0,0,0,.28)'; ctx.lineWidth = 2.4
+ctx.beginPath(); ctx.arc(X(27), -22, 15, dir > 0 ? -1.15 : Math.PI - 0.9, dir > 0 ? 0.9 : Math.PI + 1.15, dir < 0); ctx.stroke() // 肩肌
+ctx.beginPath(); ctx.arc(X(-27), -23, 16, dir > 0 ? -0.7 : Math.PI - 1.4, dir > 0 ? 1.4 : Math.PI + 0.7, dir < 0); ctx.stroke() // 臀肌
+ctx.strokeStyle = 'rgba(255,255,255,.30)'; ctx.lineWidth = 3.4
+ctx.beginPath(); ctx.moveTo(X(-30), -39); ctx.quadraticCurveTo(X(0), -42.5, X(28), -40); ctx.stroke() // 背部高光
+ctx.strokeStyle = 'rgba(0,0,0,.20)'; ctx.lineWidth = 2
+for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(X(4 + i * 7), -24, 13, dir > 0 ? 0.25 : Math.PI - 1.15, dir > 0 ? 1.15 : Math.PI - 0.25, dir < 0); ctx.stroke() } // 肋线
+// 马颈+马头：弓颈扬起，长脸、宽额、收口鼻
+ctx.fillStyle = bodyG
+ctx.beginPath()
+ctx.moveTo(X(14), -44) // 鬐甲
+ctx.bezierCurveTo(X(28), -58, X(40), -68, X(52), -74) // 颈弓上缘到头顶
+ctx.lineTo(X(61), -70) // 额
+ctx.bezierCurveTo(X(68), -63, X(74), -56, X(78), -50) // 鼻梁
+ctx.bezierCurveTo(X(80), -46, X(77), -42.5, X(72), -42) // 口鼻
+ctx.bezierCurveTo(X(65), -41.5, X(59), -44, X(55), -49) // 下颌
+ctx.bezierCurveTo(X(50), -42, X(44), -34, X(41), -25) // 喉部到胸
+ctx.bezierCurveTo(X(32), -32, X(22), -38, X(14), -44)
+ctx.closePath(); ctx.fill()
+// 颈肌线条
+ctx.strokeStyle = 'rgba(0,0,0,.25)'; ctx.lineWidth = 2.2
+ctx.beginPath(); ctx.moveTo(X(24), -42); ctx.bezierCurveTo(X(36), -54, X(46), -62, X(55), -66); ctx.stroke()
+ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 3
+ctx.beginPath(); ctx.moveTo(X(20), -45); ctx.bezierCurveTo(X(33), -58, X(44), -67, X(53), -71); ctx.stroke()
+// 鬃毛（沿颈弓多股飘动）
+for (let i = 0; i < 6; i++) {
+const t = i / 5, mx = 52 - t * 34, my = -74 + t * 30
+ctx.strokeStyle = i % 2 ? maneC : coatDark; ctx.lineWidth = 4.6 - t * 1.2; ctx.lineCap = 'round'
+ctx.beginPath(); ctx.moveTo(X(mx), my)
+ctx.quadraticCurveTo(X(mx - 12 - gallop * 0.8), my + 7, X(mx - 15 - gallop), my + 19 + (i % 3) * 3)
+ctx.stroke()
+}
+// 马耳（双耳竖起）
+ctx.fillStyle = coat
+for (const [ex, ey, tilt] of [[50, -73, -3], [56, -74, 2]] as const) {
+ctx.beginPath(); ctx.moveTo(X(ex - 3.4), ey + 2); ctx.lineTo(X(ex + tilt), ey - 11); ctx.lineTo(X(ex + 3.6), ey + 1); ctx.closePath(); ctx.fill()
+ctx.fillStyle = coatDark
+ctx.beginPath(); ctx.moveTo(X(ex - 1.4), ey); ctx.lineTo(X(ex + tilt), ey - 7.5); ctx.lineTo(X(ex + 1.8), ey); ctx.closePath(); ctx.fill()
+ctx.fillStyle = coat
+}
+// 马眼（大而有神+高光）、鼻孔、嘴线
+ctx.fillStyle = '#120d09'; ctx.beginPath(); ctx.ellipse(X(60), -63, 3.1, 3.7, 0, 0, 7); ctx.fill()
+ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(X(61.2), -64.6, 1.15, 0, 7); ctx.fill()
+ctx.strokeStyle = 'rgba(0,0,0,.4)'; ctx.lineWidth = 1.7
+ctx.beginPath(); ctx.moveTo(X(55), -67); ctx.quadraticCurveTo(X(60), -69, X(65), -66.5); ctx.stroke() // 眉骨
+ctx.fillStyle = '#1d130c'; ctx.beginPath(); ctx.ellipse(X(75), -47.5, 2.7, 3.6, dir * 0.5, 0, 7); ctx.fill() // 鼻孔
+ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.8
+ctx.beginPath(); ctx.moveTo(X(71), -42.6); ctx.quadraticCurveTo(X(66), -41.6, X(61), -43.4); ctx.stroke() // 嘴线
+ctx.beginPath(); ctx.arc(X(56), -50, 7.5, dir > 0 ? 0.3 : Math.PI - 1.7, dir > 0 ? 1.7 : Math.PI - 0.3, dir < 0); ctx.stroke() // 腮颌
+leg(31, 5.7, true, false); leg(-31, 2.5, false, false) // 近侧腿
+// 鞍具：鞍布（势力色金边）+皮鞍+肚带+镫
+ctx.fillStyle = color
+ctx.beginPath(); ctx.moveTo(X(-19), -41); ctx.lineTo(X(17), -41); ctx.lineTo(X(14), -22); ctx.quadraticCurveTo(X(-2), -18, X(-16), -22); ctx.closePath(); ctx.fill()
+ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.4; ctx.stroke()
+ctx.fillStyle = '#5b3413'
+ctx.beginPath(); ctx.ellipse(X(-1), -43, 15, 6, 0, 0, 7); ctx.fill() // 鞍座
+ctx.fillStyle = '#7c4a1e'; ctx.beginPath(); ctx.ellipse(X(-1), -45, 11.5, 4.4, 0, 0, 7); ctx.fill()
+ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(X(11), -46, 3, 0, 7); ctx.fill() // 鞍头金饰
+ctx.strokeStyle = '#3f2410'; ctx.lineWidth = 4
+ctx.beginPath(); ctx.moveTo(X(4), -38); ctx.lineTo(X(5), -9); ctx.stroke() // 肚带
+ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(X(0), -40); ctx.lineTo(X(7), -20); ctx.stroke() // 镫带
+ctx.strokeStyle = '#d6d3d1'; ctx.lineWidth = 2.4
+ctx.beginPath(); ctx.moveTo(X(3.5), -20); ctx.lineTo(X(10.5), -20); ctx.lineTo(X(9), -14.5); ctx.lineTo(X(5), -14.5); ctx.closePath(); ctx.stroke() // 马镫
+// 胸带+缰绳（衔铁到武将手）
+ctx.strokeStyle = '#3f2410'; ctx.lineWidth = 3.4
+ctx.beginPath(); ctx.moveTo(X(12), -42); ctx.quadraticCurveTo(X(34), -34, X(41), -20); ctx.stroke()
+ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(X(33), -30, 3.2, 0, 7); ctx.fill()
+ctx.strokeStyle = '#2b1a0c'; ctx.lineWidth = 2.2
+ctx.beginPath(); ctx.moveTo(X(68), -45); ctx.quadraticCurveTo(X(44), -52, X(13), -62); ctx.stroke() // 缰绳
+ctx.beginPath(); ctx.moveTo(X(62), -52); ctx.quadraticCurveTo(X(40), -58, X(13), -62); ctx.stroke() // 头络
+ctx.restore()
 // 武将身（金边铠甲）
 ctx.fillStyle = color
-ctx.beginPath(); ctx.roundRect(-11, -58, 22, 30, 7); ctx.fill()
+ctx.beginPath(); ctx.roundRect(-11, -78, 22, 33, 7); ctx.fill()
 ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.6; ctx.stroke()
-ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-11, -38, 22, 5)
-ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, -47, 4.6, 0, 7); ctx.fill() // 护心镜
+ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(-11, -56, 22, 5)
+ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, -66, 4.6, 0, 7); ctx.fill() // 护心镜
 // 腿踩镫
 ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 6
-ctx.beginPath(); ctx.moveTo(dir * 3, -30); ctx.lineTo(dir * 13, -14); ctx.stroke()
+ctx.beginPath(); ctx.moveTo(dir * 2, -48); ctx.lineTo(dir * 8, -20); ctx.stroke() // 腿垂到镫
 // 头+盔+盔缨
-ctx.fillStyle = '#fcd9b8'; ctx.beginPath(); ctx.arc(0, -68, 10.5, 0, 7); ctx.fill()
-ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, -71, 11.4, Math.PI * 0.95, Math.PI * 2.05); ctx.fill()
-ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -71, 11.4, Math.PI, 0); ctx.stroke()
+ctx.fillStyle = '#fcd9b8'; ctx.beginPath(); ctx.arc(0, -88, 10.5, 0, 7); ctx.fill()
+ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, -91, 11.4, Math.PI * 0.95, Math.PI * 2.05); ctx.fill()
+ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -91, 11.4, Math.PI, 0); ctx.stroke()
 ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 4
-ctx.beginPath(); ctx.moveTo(0, -82); ctx.quadraticCurveTo(-dir * 9, -92, -dir * (15 + gallop * 0.5), -84); ctx.stroke()
+ctx.beginPath(); ctx.moveTo(0, -102); ctx.quadraticCurveTo(-dir * 9, -112, -dir * (15 + gallop * 0.5), -104); ctx.stroke()
 // 长武器（关刀/枪/剑）挥砍
 const ang = -1.15 + atk * 2.0
-const hx = dir * 12, hy = -48
+const hx = dir * 12, hy = -66
 ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4
 ctx.beginPath(); ctx.moveTo(hx - Math.cos(ang) * 22 * dir, hy - Math.sin(ang) * 22)
 ctx.lineTo(hx + Math.cos(ang) * 46 * dir, hy + Math.sin(ang) * 46); ctx.stroke()
@@ -560,11 +659,11 @@ ctx.restore()
 if (u.gen && !dead) {
 ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center'
 ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.75)'
-ctx.strokeText(u.name || '', u.x, u.y - 108)
-ctx.fillStyle = '#ffffff'; ctx.fillText(u.name || '', u.x, u.y - 108)
-ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(u.x - 36, u.y - 103, 72, 8)
-ctx.fillStyle = '#22c55e'; ctx.fillRect(u.x - 36, u.y - 103, 72 * Math.max(0, u.hp) / u.maxHp, 8)
-ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.strokeRect(u.x - 36, u.y - 103, 72, 8)
+ctx.strokeText(u.name || '', u.x, u.y - 134)
+ctx.fillStyle = '#ffffff'; ctx.fillText(u.name || '', u.x, u.y - 134)
+ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(u.x - 36, u.y - 129, 72, 8)
+ctx.fillStyle = '#22c55e'; ctx.fillRect(u.x - 36, u.y - 129, 72 * Math.max(0, u.hp) / u.maxHp, 8)
+ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1; ctx.strokeRect(u.x - 36, u.y - 129, 72, 8)
 }
 }
 // ===== 全屏技能特效 =====
