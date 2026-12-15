@@ -2,7 +2,7 @@
 
 import { ChangeEvent, FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Camera, CheckCircle2, ChevronDown, ChevronUp, ImageIcon, Loader2, RefreshCw, Trash2, Utensils } from 'lucide-react'
+import { ArrowLeft, Camera, CheckCircle2, ChevronDown, ChevronUp, ImageIcon, Loader2, RefreshCw, Plus, Trash2, Utensils } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import ProfileSelect from '@/components/health/ProfileSelect'
@@ -42,6 +42,9 @@ export default function MealsPage() {
   const [openDays, setOpenDays] = useState<Set<string>>(() => new Set([dayKey(new Date().toISOString())]))
   const cameraRef = useRef<HTMLInputElement>(null)
   const galleryRef = useRef<HTMLInputElement>(null)
+  const appendRef = useRef<HTMLInputElement>(null)
+  const appendMealIdRef = useRef<string | null>(null)
+  const [addingPhotos, setAddingPhotos] = useState(false)
 
   async function loadMeals() {
     if (!profileId) return
@@ -114,6 +117,21 @@ export default function MealsPage() {
     finally { event.target.value = ''; setBusy(false) }
   }
 
+  async function appendImages(event: ChangeEvent<HTMLInputElement>) {
+    const mealId = appendMealIdRef.current
+    const files = Array.from(event.target.files || [])
+    event.target.value = ''
+    if (!mealId || !files.length) return
+    setAddingPhotos(true)
+    try {
+      const next = await Promise.all(files.slice(0, 8).map(compress))
+      await reliableJson(`/api/meals/${mealId}`, { method: 'PATCH', body: { images: next }, attempts: 3, timeoutMs: 45_000 })
+      setMealPhotos(current => ({ ...current, [mealId]: [...(current[mealId] || []), ...next].slice(0, 16) }))
+      toast.success(`已添加 ${next.length} 张照片`)
+    } catch (error) { toast.error(error instanceof Error ? error.message : '添加照片失败') }
+    finally { setAddingPhotos(false) }
+  }
+
   async function upload(event: FormEvent) {
     event.preventDefault()
     if (!images.length) return toast.error('请先拍照或选择照片')
@@ -154,7 +172,7 @@ export default function MealsPage() {
     <form onSubmit={upload} className="bg-white border rounded-2xl p-4 shadow-sm space-y-3">
       <div className="flex justify-between"><h2 className="font-semibold">新建饮食记录</h2>{pendingCount > 0 && <span className="text-xs text-amber-700 bg-amber-50 px-2 py-1 rounded-full">{pendingCount} 条待换算</span>}</div>
       <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => cameraRef.current?.click()} className="rounded-xl border-2 border-dashed border-orange-200 bg-orange-50 py-5 text-orange-700 flex flex-col items-center gap-1"><Camera className="w-7 h-7"/><span className="text-sm">拍照上传</span></button><button type="button" onClick={() => galleryRef.current?.click()} className="rounded-xl border-2 border-dashed border-blue-200 bg-blue-50 py-5 text-blue-700 flex flex-col items-center gap-1"><ImageIcon className="w-7 h-7"/><span className="text-sm">从相册添加</span></button></div>
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={chooseImages}/><input ref={galleryRef} type="file" accept="image/*" multiple className="hidden" onChange={chooseImages}/>
+      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={chooseImages}/><input ref={galleryRef} type="file" accept="image/*" multiple className="hidden" onChange={chooseImages}/><input ref={appendRef} type="file" accept="image/*" multiple className="hidden" onChange={appendImages}/>
       {images.length > 0 && <div><div className="flex justify-between text-sm mb-2"><b>已添加 {images.length} 张</b><button type="button" onClick={() => setImages([])} className="text-red-500">全部清除</button></div><div className="grid grid-cols-4 gap-2">{images.map((source, index) => <div key={index} className="relative aspect-square"><img src={source} alt={`食物 ${index + 1}`} className="w-full h-full object-cover rounded-lg"/><button type="button" onClick={() => setImages(value => value.filter((_, current) => current !== index))} className="absolute -right-1 -top-1 bg-black/70 text-white rounded-full w-5 h-5 text-xs">×</button></div>)}</div></div>}
       <div className="grid grid-cols-[88px_auto] justify-start gap-2"><select value={mealType} onChange={event => setMealType(event.target.value)} className="w-full min-w-0 border rounded-lg px-2 py-2"><option>早餐</option><option>午餐</option><option>晚餐</option><option>加餐</option><option>饮料</option><option>其他</option></select><label className="relative w-fit overflow-hidden border rounded-lg bg-white px-2 py-2 text-sm text-gray-700 whitespace-nowrap"><span>{eatenAt.slice(0, 10).replaceAll('-', '/')} {eatenAt.slice(11, 16)}</span><input aria-label="日期和时间" type="datetime-local" value={eatenAt} onChange={event => setEatenAt(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></label></div>
       <button disabled={busy || !images.length} className="w-full rounded-lg bg-orange-500 text-white py-2.5 font-medium disabled:opacity-50 flex justify-center gap-2">{busy ? <Loader2 className="w-4 h-4 animate-spin"/> : <Camera className="w-4 h-4"/>}保存这一条（{images.length} 张）</button>
@@ -182,7 +200,7 @@ export default function MealsPage() {
                 {isOpen ? <ChevronUp className="w-5 h-5 text-gray-400"/> : <ChevronDown className="w-5 h-5 text-gray-400"/>}
               </button>
               {isOpen && <div className="px-4 pb-4 bg-orange-50/40 space-y-3">
-                {loadingPhotos ? <div className="py-5 flex items-center justify-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin"/>照片读取中…</div> : <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{photos.map((source, index) => <img key={index} src={source} className="w-full aspect-square object-cover rounded-xl" alt={`记录照片 ${index + 1}`}/>)}</div>}
+                {loadingPhotos ? <div className="py-5 flex items-center justify-center gap-2 text-sm text-gray-500"><Loader2 className="w-4 h-4 animate-spin"/>照片读取中…</div> : <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">{photos.map((source, index) => <img key={index} src={source} className="w-full aspect-square object-cover rounded-xl" alt={`记录照片 ${index + 1}`}/>)}<button type="button" disabled={addingPhotos || photos.length >= 16} onClick={() => { appendMealIdRef.current = meal.id; appendRef.current?.click() }} className="w-full aspect-square rounded-xl border-2 border-dashed border-orange-300 bg-white text-orange-600 flex flex-col items-center justify-center gap-1 disabled:opacity-50">{addingPhotos ? <Loader2 className="w-6 h-6 animate-spin"/> : <Plus className="w-6 h-6"/>}<span className="text-xs">添加照片</span></button></div>}
                 <form onSubmit={event => save(event, meal)} className="space-y-3">
                   <div>
                     <div className="mb-1.5 text-sm font-medium">热量录入方式</div>
