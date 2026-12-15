@@ -306,11 +306,10 @@ export default function ExercisePage() {
         { name: '俯卧撑（2分钟）', current: `${pushups} 个`, score: pushupScore(pushups), max: 70, next: '下一档 62 个 = 60 分 · 76 个封顶 70 分' },
         { name: '引体向上（反手算数）', current: `${pullups} 个`, score: pullupScore(pullups), max: 100, next: '下一档 9 个 = 55 分 · 13 个 = 70 分 · 21 个 = 100 分' },
         { name: '平板支撑', current: plankSeconds > 0 ? `${Math.floor(plankSeconds / 60)} 分 ${plankSeconds % 60} 秒` : '待测', score: plankSeconds > 0 ? plankScore(plankSeconds) : 0, max: 100, next: '先测底数 · 1分10秒 = 40 分 · 2分02秒 = 60 分 · 3分45秒 = 100 分' },
-        { name: '3 英里跑（4.83 公里）', current: '脚好了再取', score: 0, max: 100, next: '足底筋膜炎暂记待取 · 最低线 28分40秒 · 满分 18 分钟' },
       ]
       return <section className="rounded-2xl border bg-white p-4 shadow-sm">
         <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">USMC PFT 进度条</h2><span className="text-sm font-bold text-emerald-700">已测 {total} 分</span></div>
-        <p className="mt-0.5 text-xs text-gray-400">男性 36–40 岁组 · 俯卧撑与引体取高分计入 · 满分 300</p>
+        <p className="mt-0.5 text-xs text-gray-400">男性 36–40 岁组 · 俯卧撑与引体取高分计入 · 满分 200（跑步项已去掉）</p>
         <div className="mt-4 space-y-4">{rows.map(row => <div key={row.name}>
           <div className="flex items-center justify-between text-sm"><span className="font-medium">{row.name}</span><span className="text-gray-600">{row.current} · <b className="text-slate-900">{row.score} 分</b></span></div>
           <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, row.score / row.max * 100)}%` }} /></div>
