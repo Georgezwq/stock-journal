@@ -63,6 +63,23 @@ const options: ExerciseOption[] = [
   { type: 'burpees', icon: '🔥', name: '波比跳', unit: '个', hint: '约 0.8 kcal/个' },
   { type: 'jumpingjacks', icon: '⭐', name: '开合跳', unit: '个', hint: '约 0.2 kcal/个' },
 ]
+
+// USMC PFT 进度条（男性 36–40 岁组，2026-12-15 底数）
+const pftBaseline = { pushups: 50, pullups: 6 }
+function pftScore(value: number, anchors: [number, number][]) {
+  if (value <= 0) return 0
+  if (value <= anchors[0][0]) return Math.round(anchors[0][1] * value / anchors[0][0])
+  for (let i = 1; i < anchors.length; i++) {
+    if (value <= anchors[i][0]) {
+      const [x0, y0] = anchors[i - 1]; const [x1, y1] = anchors[i]
+      return Math.round(y0 + (y1 - y0) * (value - x0) / (x1 - x0))
+    }
+  }
+  return anchors[anchors.length - 1][1]
+}
+const pushupScore = (n: number) => pftScore(n, [[34, 40], [50, 51], [62, 60], [76, 70]])
+const pullupScore = (n: number) => pftScore(n, [[5, 40], [6, 44], [8, 51], [9, 55], [13, 70], [21, 100]])
+const plankScore = (seconds: number) => pftScore(seconds, [[70, 40], [122, 60], [225, 100]])
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const isDurationType = (type: ExerciseType) => type === 'plank' || type === 'farmerCarry20' || type === 'suitcaseCarry10'
 const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run2k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
@@ -275,6 +292,32 @@ export default function ExercisePage() {
       <button type="button" onClick={() => setView('record')} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${view === 'record' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'}`}>自由记录</button>
       <button type="button" onClick={() => setView('plan')} className={`rounded-lg px-3 py-2.5 text-sm font-semibold transition ${view === 'plan' ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>周训练计划</button>
     </nav>
+
+
+    {view === 'record' && (() => {
+      const bestOf = (type: ExerciseType) => allSets.filter(set => (set.exerciseType || 'pushups') === type).reduce((best, set) => Math.max(best, shownValue(set)), 0)
+      const pushups = Math.max(bestOf('pushups'), pftBaseline.pushups)
+      const pullups = Math.max(bestOf('pullups'), pftBaseline.pullups)
+      const plankMinutesBest = bestOf('plank')
+      const plankSeconds = Math.round(plankMinutesBest * 60)
+      const upper = Math.max(pushupScore(pushups), pullupScore(pullups))
+      const total = upper + (plankSeconds > 0 ? plankScore(plankSeconds) : 0)
+      const rows = [
+        { name: '俯卧撑（2分钟）', current: `${pushups} 个`, score: pushupScore(pushups), max: 70, next: '下一档 62 个 = 60 分 · 76 个封顶 70 分' },
+        { name: '引体向上（反手算数）', current: `${pullups} 个`, score: pullupScore(pullups), max: 100, next: '下一档 9 个 = 55 分 · 13 个 = 70 分 · 21 个 = 100 分' },
+        { name: '平板支撑', current: plankSeconds > 0 ? `${Math.floor(plankSeconds / 60)} 分 ${plankSeconds % 60} 秒` : '待测', score: plankSeconds > 0 ? plankScore(plankSeconds) : 0, max: 100, next: '先测底数 · 1分10秒 = 40 分 · 2分02秒 = 60 分 · 3分45秒 = 100 分' },
+        { name: '3 英里跑（4.83 公里）', current: '脚好了再取', score: 0, max: 100, next: '足底筋膜炎暂记待取 · 最低线 28分40秒 · 满分 18 分钟' },
+      ]
+      return <section className="rounded-2xl border bg-white p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-3"><h2 className="font-semibold">USMC PFT 进度条</h2><span className="text-sm font-bold text-emerald-700">已测 {total} 分</span></div>
+        <p className="mt-0.5 text-xs text-gray-400">男性 36–40 岁组 · 俯卧撑与引体取高分计入 · 满分 300</p>
+        <div className="mt-4 space-y-4">{rows.map(row => <div key={row.name}>
+          <div className="flex items-center justify-between text-sm"><span className="font-medium">{row.name}</span><span className="text-gray-600">{row.current} · <b className="text-slate-900">{row.score} 分</b></span></div>
+          <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500" style={{ width: `${Math.min(100, row.score / row.max * 100)}%` }} /></div>
+          <div className="mt-1 text-xs text-gray-400">{row.next}</div>
+        </div>)}</div>
+      </section>
+    })()}
 
     {view === 'plan' && profileId ? <WeeklyTrainingPlan profileId={profileId} records={records} onRecordChange={data => setRecords(current => mergeSavedRecord(current, data as ExerciseSaveResult))}/> : <>
     <form onSubmit={save} className="bg-white border rounded-2xl p-4 shadow-sm space-y-4">
