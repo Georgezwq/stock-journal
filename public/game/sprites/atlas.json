@@ -1,0 +1,111 @@
+{
+  "width": 512,
+  "height": 448,
+  "anchor": [
+    256,
+    426
+  ],
+  "columns": 3,
+  "rows": 6,
+  "factions": [
+    "wei",
+    "shu",
+    "wu"
+  ],
+  "clips": {
+    "idle": {
+      "frames": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        2,
+        0
+      ],
+      "fps": 4,
+      "loop": true,
+      "hold": false
+    },
+    "run": {
+      "frames": [
+        3,
+        4,
+        5
+      ],
+      "fps": 8,
+      "loop": true,
+      "hold": false
+    },
+    "attack": {
+      "frames": [
+        0,
+        6,
+        7,
+        8,
+        0
+      ],
+      "fps": 8,
+      "loop": false,
+      "hold": false
+    },
+    "heavy": {
+      "frames": [
+        0,
+        9,
+        9,
+        10,
+        11,
+        0
+      ],
+      "fps": 7,
+      "loop": false,
+      "hold": false
+    },
+    "skill": {
+      "frames": [
+        12,
+        12,
+        13,
+        13,
+        12
+      ],
+      "fps": 6,
+      "loop": false,
+      "hold": false
+    },
+    "victory": {
+      "frames": [
+        13,
+        14,
+        14,
+        14
+      ],
+      "fps": 4,
+      "loop": false,
+      "hold": true
+    },
+    "hurt": {
+      "frames": [
+        15,
+        15,
+        0
+      ],
+      "fps": 8,
+      "loop": false,
+      "hold": false
+    },
+    "down": {
+      "frames": [
+        15,
+        16,
+        16,
+        17
+      ],
+      "fps": 6,
+      "loop": false,
+      "hold": true
+    }
+  }
+}

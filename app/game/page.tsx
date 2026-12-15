@@ -8,6 +8,11 @@
 * 后续可加：阵型、军师技、中国地图、存档槽。
 */
 import { useEffect, useMemo, useRef, useState} from 'react'
+import { CAVALRY_SPRITES } from './sprites'
+// 骑将图集clips（atlas.json）：帧512x448锚点(256,426)，图集内半尺寸256x224
+const CAV_CLIPS: Record<string,{frames:number[];fps:number;loop?:boolean;hold?:boolean}> = { idle:{frames:[0,0,0,1,1,0,2,0],fps:4,loop:true}, run:{frames:[3,4,5],fps:8,loop:true}, attack:{frames:[0,6,7,8,0],fps:8}, heavy:{frames:[0,9,9,10,11,0],fps:7}, skill:{frames:[12,12,13,13,12],fps:6}, victory:{frames:[13,14,14,14],fps:4,hold:true}, hurt:{frames:[15,15,0],fps:8}, down:{frames:[15,16,16,17],fps:6,hold:true} }
+const cavCache: Partial<Record<FactionId,HTMLImageElement>> = {}
+function cavSprite(f:FactionId){ if(typeof window==='undefined') return null; let img=cavCache[f]; if(!img){ img=new Image(); img.src=CAVALRY_SPRITES[f]; cavCache[f]=img } return img.complete&&img.naturalWidth?img:null }
 
 type FactionId = 'wei' | 'shu' | 'wu'
 type TroopType = '步兵' | '骑兵' | '弓兵' | '枪兵'
@@ -53,7 +58,7 @@ type SkillElement = 'fire' | 'thunder' | 'sword'
 interface BattleUnit {
 side: 0 | 1; x: number; y: number; hp: number; maxHp: number
 gen?: boolean; name?: string; skill?: string; force: number; intel: number; atkCd: number
-stype: SoldierType; phase: number; atkAnim: number; deadT: number; charged?: boolean
+stype: SoldierType; phase: number; atkAnim: number; deadT: number; charged?: boolean; anim?: string; animT?: number; moving?: boolean
 }
 interface Particle { x: number; y: number; vx: number; vy: number; t: number; maxT: number; color: string; size: number }
 interface Arrow { x: number; y: number; vx: number; vy: number; side: 0 | 1; dmg: number }
@@ -211,7 +216,8 @@ useEffect(() => {
 if (!battle || battle.over) return
 const timer = setInterval(() => {
 const b = battleRef.current; if (!b || b.over) return
-let units = b.units.map(u => ({ ...u }))
+const prevHp = b.units.map(u => u.hp)
+let units = b.units.map(u => ({ ...u, moving: false, animT: Math.max(0,(u.animT||0)-1) }))
 let particles = b.particles.filter(pt => pt.t > 0).map(pt => ({ ...pt, x: pt.x + pt.vx, y: pt.y + pt.vy, vy: pt.vy + (pt.color === '#f97316' || pt.color === '#ef4444' ? -0.12 : 0.08), t: pt.t - 1 }))
 let arrows = b.arrows.map(a => ({ ...a, x: a.x + a.vx, y: a.y + a.vy, vy: a.vy + 0.55 }))
 const banner = b.banner && b.banner.t > 0 ? { ...b.banner, t: b.banner.t - 1 } : null
@@ -233,11 +239,13 @@ const dir = u.side === 0 ? 1 : -1
 const range = u.gen ? 52 : u.stype === '弓兵' ? 185 : 24
 const speed = u.gen ? 1.9 : u.stype === '骑兵' ? 4.6 : u.stype === '弓兵' ? 2.0 : 2.45
 if (dist > range) {
+u.moving = true
 u.x += dir * speed
 u.y += Math.sign(target.y - u.y) * Math.min(1.1, Math.abs(target.y - u.y) * 0.05)
 u.phase += speed * 0.16
 } else if (u.atkCd-- <= 0) {
 u.atkAnim = 6
+if (u.gen) { u.anim = Math.random()<0.35?'heavy':'attack'; u.animT = 7 }
 if (!u.gen && u.stype === '弓兵') {
 u.atkCd = 26
 const flight = Math.max(10, dist / 11)
@@ -252,6 +260,7 @@ particles.push(...burst(target.x, target.y - 14, ['#ffffff', '#fca5a5'], 3, 1.6)
 }
 }
 }
+units.forEach((u,i)=>{ if(u.gen && u.hp>0 && u.hp<prevHp[i] && !(u.animT&&u.animT>2)) { u.anim='hurt'; u.animT=4 } })
 units = units.filter(u => !(u.hp <= 0 && u.deadT > 12))
 let { atkQueue, defQueue, log } = b
 let energy = Math.min(100, b.energy + 1.5)
@@ -272,6 +281,8 @@ enemyEnergy = 0
 }
 // 淘汰换将：武将阵亡或士兵全灭则换下一将
 const checkSide = (side: 0 | 1, queue: string[]) => {
+const gu = units.find(u=>u.side===side&&u.gen)
+if (gu && gu.hp<=0 && gu.deadT<9 && alive(side)) return queue // 播完down倒地动画再换将
 if (queue.length && (!genAlive(side) || !alive(side))) {
 const fallen = generals.find(g => g.id === queue[0])
 log = `${fallen?.name || ''}败退，${queue.length > 1 ? '下一将出战！' : '无人可战！'}`
@@ -306,6 +317,7 @@ const power = (gen.force + gen.intel) / 2
 const base = tier === 1 ? 15 : tier === 2 ? 27 : 46
 const dmg = base * (0.65 + power / 130)
 const units = unitsIn.map(u => {
+if (u.gen && u.side === side && u.name === gen.name) return { ...u, anim: tier===3?'heavy':'skill', animT: 12 }
 if (u.side === side || u.hp <= 0) return u
 const falloff = tier === 1 && Math.abs(u.x - gen.x) > 360 ? 0.35 : 1
 return { ...u, hp: u.hp - dmg * falloff * (u.gen ? 0.5 : 1) }
@@ -431,11 +443,40 @@ const swing = Math.sin(u.phase) * 5
 const atk = u.atkAnim > 0 ? Math.sin((6 - u.atkAnim) / 6 * Math.PI) : 0
 ctx.save()
 ctx.translate(u.x, u.y)
-if (dead) { ctx.globalAlpha = Math.max(0, 1 - u.deadT / 12); ctx.rotate(dir * Math.min(1.35, u.deadT * 0.22)) }
+if (dead) { ctx.globalAlpha = u.gen ? Math.max(0, 1 - Math.max(0,u.deadT-7) / 5) : Math.max(0, 1 - u.deadT / 12); if(!u.gen) ctx.rotate(dir * Math.min(1.35, u.deadT * 0.22)) }
 // 脚下影子
 ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, u.gen ? 27 : 15, u.gen ? 54 : 11, u.gen ? 8 : 3.4, 0, 0, 7); ctx.fill()
 if (u.gen) {
-// ===== 武将骑马大图 =====
+const cavImg = cavSprite(faction)
+if (cavImg) {
+// ===== 骑将图集（Codex素材）：按势力/朝向/状态播clip，0.28倍，脚底锚点对齐 =====
+const gallop2 = Math.sin(u.phase * 1.6) * 7
+ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 3.4
+ctx.beginPath(); ctx.moveTo(-dir * 34, 22); ctx.lineTo(-dir * 34, -118); ctx.stroke()
+ctx.fillStyle = color
+ctx.beginPath(); ctx.moveTo(-dir * 34, -118)
+ctx.quadraticCurveTo(-dir * 34 + dir * 28, -114 + gallop2 * 0.5, -dir * 34 + dir * 52, -105 + gallop2)
+ctx.quadraticCurveTo(-dir * 34 + dir * 26, -97, -dir * 34, -90); ctx.closePath(); ctx.fill()
+ctx.fillStyle = '#fff'; ctx.font = 'bold 19px sans-serif'; ctx.textAlign = 'center'
+ctx.fillText(FACTIONS[faction].name, -dir * 34 + dir * 23, -99 + gallop2 * 0.4)
+let clipName = 'idle'
+if (dead) clipName = 'down'
+else if (battle.over) clipName = (battle.over.startsWith('胜利') ? u.side===0 : u.side===1) ? 'victory' : 'idle'
+else if (u.animT && u.animT > 0 && u.anim) clipName = u.anim
+else if (u.moving) clipName = 'run'
+const clip = CAV_CLIPS[clipName]
+let fi = 0
+if (clip.loop) fi = Math.floor(performance.now() / 1000 * clip.fps + u.side * 2) % clip.frames.length
+else if (clipName === 'down') fi = Math.min(clip.frames.length - 1, Math.floor(u.deadT * 0.1 * clip.fps))
+else if (clipName === 'victory') fi = Math.min(clip.frames.length - 1, Math.floor(performance.now() / 1000 * clip.fps) % (clip.frames.length + 6))
+else fi = Math.min(clip.frames.length - 1, Math.floor((12 - (u.animT || 0)) * 0.1 * clip.fps))
+const n = clip.frames[fi]
+const sc2 = 0.28
+ctx.save(); if (dir < 0) ctx.scale(-1, 1)
+ctx.drawImage(cavImg, (n % 3) * 256, Math.floor(n / 3) * 224, 256, 224, -256 * sc2, 24 - 426 * sc2, 512 * sc2, 448 * sc2)
+ctx.restore()
+} else {
+// ===== 武将骑马大图（图集未加载时回退手绘）=====
 const gallop = Math.sin(u.phase * 1.6) * 7
 // 披风（身后飘动）
 ctx.fillStyle = dark
@@ -598,6 +639,7 @@ ctx.lineTo(tx2 + Math.cos(ang + 0.28) * 10 * dir, ty2 + Math.sin(ang + 0.28) * 1
 if (atk > 0.25) { // 挥砍弧光
 ctx.strokeStyle = `rgba(165,243,252,${atk * 0.7})`; ctx.lineWidth = 4
 ctx.beginPath(); ctx.arc(hx, hy, 50, dir > 0 ? -0.85 : Math.PI - 0.55, dir > 0 ? 0.55 : Math.PI + 0.85, dir < 0); ctx.stroke()
+}
 }
 } else {
 // ===== 像素小兵（方块头盔甲武器，纯fillRect保手机流畅；越靠前越大） =====
