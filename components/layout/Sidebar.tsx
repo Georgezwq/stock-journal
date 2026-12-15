@@ -16,6 +16,7 @@ import {
   LogIn,
   HeartPulse,
   Gamepad2,
+  Swords,
 } from 'lucide-react'
 import { useState } from 'react'
 import { useSession, signOut } from 'next-auth/react'
@@ -29,6 +30,7 @@ const navItems = [
   { href: '/scanner', label: '选股扫描', icon: Search },
   { href: '/health', label: '健康记录', icon: HeartPulse },
   { href: '/entertainment', label: '休闲娱乐', icon: Gamepad2 },
+  { href: '/game', label: '三国群英传', icon: Swords },
   { href: '/chat', label: '聊天室', icon: MessageCircle },
 ]
 
