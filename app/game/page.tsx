@@ -15,29 +15,63 @@ const cavCache: Partial<Record<FactionId,HTMLImageElement>> = {}
 function cavSprite(f:FactionId){ if(typeof window==='undefined') return null; let img=cavCache[f]; if(!img){ img=new Image(); img.src=CAVALRY_SPRITES[f]; cavCache[f]=img } return img.complete&&img.naturalWidth?img:null }
 
 type FactionId = 'wei' | 'shu' | 'wu'
+type OwnerId = FactionId | 'qun'
 type TroopType = '步兵' | '骑兵' | '弓兵' | '枪兵'
-interface General { id: string; name: string; faction: FactionId | 'free'; city: string; force: number; intel: number; type: TroopType; skill: string; troops: number; hp: number}
-interface City { id: string; name: string; x: number; y: number; owner: FactionId; dev: number; links: string[]}
+interface General { id: string; name: string; faction: OwnerId | 'free'; city: string; force: number; intel: number; type: TroopType; skill: string; troops: number; hp: number}
+interface City { id: string; name: string; x: number; y: number; owner: OwnerId; dev: number; links: string[]}
 
-const FACTIONS: Record<FactionId, { name: string; lord: string; color: string; desc: string}> = {
+const FACTIONS: Record<OwnerId, { name: string; lord: string; color: string; desc: string}> = {
 wei: { name: '魏', lord: '曹操', color: '#3b82f6', desc: '兵多将广，北方霸主'},
 shu: { name: '蜀', lord: '刘备', color: '#22c55e', desc: '五虎上将，仁义之师'},
 wu: { name: '吴', lord: '孙权', color: '#ef4444', desc: '江东子弟，水战无双'},
+qun: { name: '群雄', lord: '诸侯', color: '#78716c', desc: '各地诸侯，割据一方'},
 }
-const INIT_CITIES: City[] = [
-{ id: 'ye', name: '邺城', x: 62, y: 16, owner: 'wei', dev: 3, links: ['xu', 'luoyang']},
-{ id: 'luoyang', name: '洛阳', x: 50, y: 30, owner: 'wei', dev: 3, links: ['ye', 'xu', 'changan', 'xiangyang']},
-{ id: 'xu', name: '许昌', x: 64, y: 38, owner: 'wei', dev: 2, links: ['ye', 'luoyang', 'shouchun']},
-{ id: 'changan', name: '长安', x: 36, y: 28, owner: 'wei', dev: 2, links: ['luoyang', 'hanzhong']},
-{ id: 'chengdu', name: '成都', x: 20, y: 58, owner: 'shu', dev: 3, links: ['hanzhong', 'jiangling']},
-{ id: 'hanzhong', name: '汉中', x: 32, y: 44, owner: 'shu', dev: 2, links: ['changan', 'chengdu', 'xiangyang']},
-{ id: 'jiangling', name: '江陵', x: 44, y: 62, owner: 'shu', dev: 2, links: ['chengdu', 'xiangyang', 'changsha']},
-{ id: 'xiangyang', name: '襄阳', x: 52, y: 50, owner: 'shu', dev: 2, links: ['luoyang', 'hanzhong', 'jiangling', 'shouchun']},
-{ id: 'jianye', name: '建业', x: 84, y: 56, owner: 'wu', dev: 3, links: ['shouchun', 'wuchang']},
-{ id: 'shouchun', name: '寿春', x: 72, y: 46, owner: 'wu', dev: 2, links: ['xu', 'xiangyang', 'jianye', 'wuchang']},
-{ id: 'wuchang', name: '武昌', x: 66, y: 64, owner: 'wu', dev: 2, links: ['shouchun', 'jianye', 'changsha']},
-{ id: 'changsha', name: '长沙', x: 54, y: 78, owner: 'wu', dev: 2, links: ['jiangling', 'wuchang']},
+// 50城大地图：按真实地理位置摆放（x/y为地图百分比），魏15蜀12吴16群雄7
+type CityDef = [string, string, number, number, OwnerId, number]
+const CITY_DEFS: CityDef[] = [
+// 魏（北方中原）
+['xiangping','襄平',85,11,'qun',2],['beiping','北平',73,14,'wei',2],['jinyang','晋阳',56,21,'wei',2],
+['ye','邺城',64,24,'wei',3],['pingyuan','平原',71,23,'wei',2],['linzi','临淄',77,27,'wei',2],
+['puyang','濮阳',68,29,'wei',2],['anding','安定',40,29,'wei',2],['luoyang','洛阳',57,33,'wei',3],
+['changan','长安',46,34,'wei',3],['chenliu','陈留',66,34,'wei',2],['tianshui','天水',36,36,'wei',2],
+['xu','许昌',63,38,'wei',3],['xiapi','下邳',74,37,'wei',2],['pengcheng','彭城',70,39,'wei',2],
+['wan','宛城',57,42,'wei',2],
+// 群雄（凉州/交州割据）
+['dunhuang','敦煌',11,23,'qun',1],['jiuquan','酒泉',19,21,'qun',1],['wuwei','武威',28,24,'qun',2],
+['jiaozhi','交趾',47,89,'qun',1],['cangwu','苍梧',56,85,'qun',1],['nanhai','南海',63,87,'qun',2],
+// 蜀（益州荆州）
+['hanzhong','汉中',43,45,'shu',2],['shangyong','上庸',50,47,'shu',1],['xiangyang','襄阳',57,49,'shu',2],
+['zitong','梓潼',36,52,'shu',2],['chengdu','成都',32,59,'shu',3],['jiangzhou','江州',42,60,'shu',2],
+['yongan','永安',48,58,'shu',1],['jiangling','江陵',55,58,'shu',3],['wuling','武陵',53,66,'shu',1],
+['zangke','牂牁',37,72,'shu',1],['yunnan','云南',24,72,'shu',1],['jianning','建宁',29,78,'shu',1],
+// 吴（江东荆南）
+['shouchun','寿春',68,43,'wu',2],['hefei','合肥',71,46,'wu',2],['lujiang','庐江',72,50,'wu',2],
+['jiangxia','江夏',62,54,'wu',2],['jianye','建业',80,50,'wu',3],['guangling','广陵',77,44,'wu',2],
+['wujun','吴郡',84,55,'wu',3],['kuaiji','会稽',84,62,'wu',2],['chaisang','柴桑',68,58,'wu',2],
+['wuchang','武昌',64,61,'wu',2],['yuzhang','豫章',70,66,'wu',2],['changsha','长沙',58,68,'wu',2],
+['lingling','零陵',52,76,'wu',1],['guiyang','桂阳',60,77,'wu',1],['luling','庐陵',68,75,'wu',1],
+['jianan','建安',78,71,'wu',1],
 ]
+const CITY_EDGES: [string,string][] = [
+['xiangping','beiping'],['beiping','jinyang'],['beiping','pingyuan'],['jinyang','ye'],['jinyang','luoyang'],
+['ye','pingyuan'],['ye','puyang'],['ye','luoyang'],['pingyuan','linzi'],['pingyuan','puyang'],
+['linzi','puyang'],['linzi','xiapi'],['puyang','chenliu'],['chenliu','xu'],['chenliu','pengcheng'],
+['xu','luoyang'],['xu','wan'],['xu','shouchun'],['pengcheng','xiapi'],['pengcheng','shouchun'],
+['xiapi','guangling'],['luoyang','changan'],['luoyang','wan'],['wan','xiangyang'],['wan','shangyong'],
+['changan','anding'],['changan','hanzhong'],['anding','wuwei'],['anding','tianshui'],['tianshui','hanzhong'],
+['tianshui','zitong'],['wuwei','jiuquan'],['jiuquan','dunhuang'],['hanzhong','zitong'],['hanzhong','shangyong'],
+['zitong','chengdu'],['chengdu','jiangzhou'],['chengdu','zangke'],['chengdu','yunnan'],['jiangzhou','yongan'],
+['jiangzhou','zangke'],['yongan','jiangling'],['shangyong','xiangyang'],['xiangyang','jiangling'],
+['xiangyang','jiangxia'],['jiangling','wuling'],['jiangling','changsha'],['wuling','changsha'],['wuling','lingling'],
+['zangke','jianning'],['yunnan','jianning'],['jianning','jiaozhi'],['lingling','guiyang'],['lingling','cangwu'],
+['changsha','guiyang'],['changsha','luling'],['guiyang','cangwu'],['guiyang','nanhai'],['cangwu','nanhai'],
+['cangwu','jiaozhi'],['shouchun','hefei'],['hefei','lujiang'],['hefei','guangling'],['guangling','jianye'],
+['lujiang','jiangxia'],['lujiang','jianye'],['jiangxia','wuchang'],['jiangxia','chaisang'],['wuchang','chaisang'],
+['wuchang','changsha'],['chaisang','yuzhang'],['yuzhang','luling'],['yuzhang','jianan'],['jianye','wujun'],
+['wujun','kuaiji'],['kuaiji','jianan'],['jianan','nanhai'],['luling','jianan'],['luling','guiyang'],
+]
+const INIT_CITIES: City[] = CITY_DEFS.map(([id,name,x,y,owner,dev]) => ({ id, name, x, y, owner, dev,
+links: CITY_EDGES.flatMap(([a,b]) => a===id?[b]:b===id?[a]:[]) }))
 const G = (id: string, name: string, faction: General['faction'], city: string, force: number, intel: number, type: TroopType, skill: string, troops = 120): General =>
 ({ id, name, faction, city, force, intel, type, skill, troops, hp: 100})
 const INIT_GENERALS: General[] = [
@@ -51,7 +85,24 @@ G('sunquan', '孙权', 'wu', 'jianye', 72, 84, '步兵', '江东之主'), G('zho
 G('ganning', '甘宁', 'wu', 'wuchang', 93, 58, '骑兵', '百骑劫营'), G('taishi', '太史慈', 'wu', 'shouchun', 92, 66, '弓兵', '神射无双'),
 G('lvmeng', '吕蒙', 'wu', 'changsha', 84, 88, '步兵', '白衣渡江'), G('luxun', '陆逊', 'wu', 'wuchang', 68, 95, '弓兵', '夷陵火烧'),
 G('huanggai', '黄盖', 'free', 'changsha', 86, 72, '步兵', '苦肉计', 80), G('weiyan', '魏延', 'free', 'hanzhong', 90, 69, '枪兵', '子午奇谋', 80),
+G('caoren','曹仁','wei','wan',88,72,'步兵','固若金汤'), G('zhanghe','张郃','wei','jinyang',89,70,'枪兵','巧变无双'),
+G('xuhuang','徐晃','wei','changan',90,66,'骑兵','长驱直入'), G('dengai','邓艾','wei','anding',87,84,'枪兵','偷渡阴平'),
+G('pangde','庞德','wei','tianshui',91,52,'骑兵','抬棺决战'), G('caozhang','曹彰','wei','beiping',92,40,'骑兵','黄须儿'),
+G('zangba','臧霸','wei','xiapi',84,58,'步兵','泰山寇'), G('zhonghui','钟会','wei','luoyang',78,90,'弓兵','谋反之心'),
+G('fazheng','法正','shu','chengdu',62,94,'弓兵','奇谋妙算'), G('pangtong','庞统','shu','jiangling',60,97,'弓兵','凤雏连环'),
+G('huangzhong','黄忠','shu','jiangling',93,55,'弓兵','老当益壮'), G('jiangwei','姜维','shu','chengdu',90,88,'枪兵','麒麟儿'),
+G('wangping','王平','shu','hanzhong',85,62,'步兵','无当飞军'), G('liaohua','廖化','shu','yongan',80,58,'枪兵','蜀中无大将'),
+G('menghuo','孟获','shu','jianning',88,38,'步兵','南蛮王'), G('guanping','关平','shu','xiangyang',86,60,'枪兵','父子同心'),
+G('sunshangxiang','孙尚香','wu','wujun',84,66,'弓兵','弓腰姬'), G('chengpu','程普','wu','chaisang',85,70,'枪兵','三朝元老'),
+G('handang','韩当','wu','lujiang',86,54,'骑兵','江东虎臣'), G('zhoutai','周泰','wu','jianye',90,48,'步兵','幼平护主'),
+G('lusu','鲁肃','wu','chaisang',58,93,'弓兵','榻上策'), G('xusheng','徐盛','wu','jiangxia',86,64,'步兵','疑城退敌'),
+G('lingtong','凌统','wu','yuzhang',88,56,'骑兵','国士之风'), G('dingfeng','丁奉','wu','luling',87,62,'步兵','雪中奋短兵'),
+G('gongsundu','公孙度','qun','xiangping',78,74,'骑兵','辽东王'), G('mateng','马腾','qun','wuwei',86,58,'骑兵','西凉铁骑'),
+G('hansui','韩遂','qun','jiuquan',82,72,'骑兵','九曲黄河'), G('dongzhuo','董卓','qun','dunhuang',88,64,'骑兵','魔王降临'),
+G('shixie','士燮','qun','jiaozhi',60,82,'步兵','交州之主'), G('lvbu','吕布','free','pengcheng',100,30,'骑兵','无双飞将',100),
+G('diaochan','貂蝉','free','luoyang',55,90,'弓兵','闭月羞花',60), G('huatuo','华佗','free','xu',40,92,'步兵','青囊书',60),
 ]
+
 
 type SoldierType = '步兵' | '弓兵' | '骑兵'
 type SkillElement = 'fire' | 'thunder' | 'sword'
@@ -63,7 +114,7 @@ stype: SoldierType; phase: number; atkAnim: number; deadT: number; charged?: boo
 interface Particle { x: number; y: number; vx: number; vy: number; t: number; maxT: number; color: string; size: number }
 interface Arrow { x: number; y: number; vx: number; vy: number; side: 0 | 1; dmg: number }
 interface Battle {
-from: string; to: string; atkFaction: FactionId; defFaction: FactionId
+from: string; to: string; atkFaction: FactionId; defFaction: OwnerId
 atkQueue: string[]; defQueue: string[]; units: BattleUnit[]; energy: number; enemyEnergy: number
 log: string; over?: string; night: boolean
 particles: Particle[]; arrows: Arrow[]; banner: { text: string; t: number; color: string } | null
@@ -103,26 +154,26 @@ const battleRef = useRef<Battle | null>(null)
 battleRef.current = battle
 
 const cityById = useMemo(() => Object.fromEntries(cities.map(c => [c.id, c])), [cities])
-const gensIn = (cityId: string, f?: FactionId) => generals.filter(g => g.city === cityId && (!f || g.faction === f))
+const gensIn = (cityId: string, f?: OwnerId) => generals.filter(g => g.city === cityId && (!f || g.faction === f))
 const myCities = player? cities.filter(c => c.owner === player): []
 const won = player!== null && myCities.length === cities.length
 const lost = player!== null && myCities.length === 0
 
 useEffect(() => {
 try {
-const raw = localStorage.getItem('sanguo-save')
+const raw = localStorage.getItem('sanguo-save-v2')
 if (raw) { const s = JSON.parse(raw); setPlayer(s.player); setCities(s.cities); setGenerals(s.generals); setGold(s.gold); setTurn(s.turn); setMsg('已读取存档，继续征战。')}
 } catch { /* ignore */}
 }, [])
 useEffect(() => {
-if (player) localStorage.setItem('sanguo-save', JSON.stringify({ player, cities, generals, gold, turn}))
+if (player) localStorage.setItem('sanguo-save-v2', JSON.stringify({ player, cities, generals, gold, turn}))
 }, [player, cities, generals, gold, turn])
 
 function start(f: FactionId) {
 setPlayer(f); setCities(INIT_CITIES); setGenerals(INIT_GENERALS); setGold(600); setTurn(1); setSel(INIT_CITIES.find(c => c.owner === f)?.id || null); setBattle(null)
 setMsg(`你选择了${FACTIONS[f].name}（${FACTIONS[f].lord}）。点自家城池内政，点相邻敌城出征。`)
 }
-function reset() { localStorage.removeItem('sanguo-save'); setPlayer(null); setBattle(null); setSel(null)}
+function reset() { localStorage.removeItem('sanguo-save-v2'); setPlayer(null); setBattle(null); setSel(null)}
 
 function internal(kind: 'recruit' | 'develop' | 'search') {
 if (!player ||!sel || battle) return
@@ -447,7 +498,7 @@ if (dead) { ctx.globalAlpha = u.gen ? Math.max(0, 1 - Math.max(0,u.deadT-7) / 5)
 // 脚下影子
 ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(0, u.gen ? 27 : 15, u.gen ? 54 : 11, u.gen ? 8 : 3.4, 0, 0, 7); ctx.fill()
 if (u.gen) {
-const cavImg = cavSprite(faction)
+const cavImg = faction === 'qun' ? null : cavSprite(faction)
 if (cavImg) {
 // ===== 骑将图集（Codex素材）：按势力/朝向/状态播clip，0.28倍，脚底锚点对齐 =====
 const gallop2 = Math.sin(u.phase * 1.6) * 7
@@ -814,7 +865,7 @@ return (
 
 {!player? (
 <div className="grid md:grid-cols-3 gap-3 mt-5">
-{(Object.keys(FACTIONS) as FactionId[]).map(f => (
+{(['wei','shu','wu'] as FactionId[]).map(f => (
 <button type="button" key={f} onClick={() => start(f)} className="rounded-2xl p-5 text-left text-white shadow active:scale-[.98]" style={{ background: FACTIONS[f].color}}>
 <div className="text-4xl font-black">{FACTIONS[f].name}</div>
 <div className="mt-1 font-bold">君主：{FACTIONS[f].lord}</div>
@@ -864,27 +915,37 @@ return <button type="button" key={tier} onClick={() => castSkill(tier)} disabled
 </div>
 ): (
 <>
-<div className="relative mt-3 rounded-2xl border shadow overflow-hidden" style={{ height: 540, background: 'linear-gradient(160deg,#fef3c7,#fde68a 45%,#a7f3d0)'}}>
+<div className="relative mt-3 rounded-2xl border shadow overflow-hidden" style={{ height: 600, background: 'linear-gradient(160deg,#bae6fd,#e0f2fe 55%,#a5f3fc)'}}>
 <svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
+<path d="M6,34 L10,26 L16,20 L24,17 L32,15 L38,11 L46,12 L52,9 L58,11 L64,8 L70,10 L74,6 L80,4 L87,3 L93,5 L95,9 L91,13 L89,18 L87,24 L84,28 L86,33 L83,37 L85,42 L82,47 L84,53 L82,60 L84,66 L81,72 L77,77 L73,82 L68,87 L63,91 L57,92 L52,95 L47,92 L43,88 L39,85 L35,83 L31,80 L27,78 L23,74 L20,69 L17,63 L15,55 L13,47 L10,40 Z" fill="#fde68a" stroke="#b45309" strokeWidth="0.7" strokeLinejoin="round" opacity="0.95" />
+<path d="M82,84 L86,82 L87,86 L84,89 L82,87 Z" fill="#fde68a" stroke="#b45309" strokeWidth="0.5" />
+<ellipse cx="62" cy="96" rx="3" ry="2" fill="#fde68a" stroke="#b45309" strokeWidth="0.5" />
+<polyline points="24,26 34,28 44,30 54,30 64,32 74,36 80,42" fill="none" stroke="#38bdf8" strokeWidth="1.1" opacity="0.75" />
+<polyline points="20,60 32,59 42,60 52,58 62,56 72,54 82,52" fill="none" stroke="#38bdf8" strokeWidth="1.1" opacity="0.75" />
 {cities.flatMap(c => c.links.filter(l => c.id < l).map(l => (
-<line key={c.id + l} x1={c.x} y1={c.y} x2={cityById[l].x} y2={cityById[l].y} stroke="#92400e" strokeWidth="0.7" strokeDasharray="2 1.4" opacity="0.6" />
+<line key={c.id + l} x1={c.x} y1={c.y} x2={cityById[l].x} y2={cityById[l].y} stroke="#92400e" strokeWidth="0.45" strokeDasharray="1.6 1.1" opacity="0.55" />
 )))}
 </svg>
+<div className="absolute top-2 left-2 flex gap-1.5 text-[11px] font-black pointer-events-none z-30">
+{(['wei','shu','wu','qun'] as OwnerId[]).map(f => (
+<span key={f} className="px-2 py-1 rounded-md text-white shadow" style={{ background: FACTIONS[f].color }}>{FACTIONS[f].name} {cities.filter(c => c.owner === f).length}城</span>
+))}
+</div>
 {cities.map(c => (
 <button type="button" key={c.id} onClick={() => selectCity(c.id)} aria-label={`选中${c.name}`}
-className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl px-2 text-white font-black shadow border-2 touch-manipulation active:scale-95 ${sel === c.id? 'border-black scale-110 z-20': 'border-white/70 z-10'}`}
-style={{ left: `${c.x}%`, top: `${c.y}%`, background: FACTIONS[c.owner].color, fontSize: 14, minWidth: 68, minHeight: 54, paddingTop: 8, paddingBottom: 8}}>
+className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-lg px-1 text-white font-black shadow border-2 touch-manipulation active:scale-95 ${sel === c.id? 'border-black scale-125 z-20': 'border-white/80 z-10'}`}
+style={{ left: `${c.x}%`, top: `${c.y}%`, background: FACTIONS[c.owner].color, fontSize: 11, minWidth: 42, minHeight: 38, paddingTop: 3, paddingBottom: 3, lineHeight: 1.15}}>
 {c.name}
-<span className="block text-[10px] font-normal">{FACTIONS[c.owner].name} · 开发{c.dev}</span>
+<span className="block text-[9px] font-normal opacity-90">{FACTIONS[c.owner].name}</span>
 </button>
 ))}
 </div>
 
 <div className="mt-3 bg-white rounded-2xl border p-3">
 <div className="font-black text-sm mb-2">点城池（地图点不准就点这里）</div>
-<div className="grid grid-cols-3 gap-2">
+<div className="grid grid-cols-4 md:grid-cols-5 gap-1.5">
 {cities.map(c => (
-<button type="button" key={'list-' + c.id} onClick={() => selectCity(c.id)} className={`min-h-[52px] rounded-xl text-white font-black touch-manipulation active:scale-[.97] border-2 ${sel === c.id ? 'border-black' : 'border-transparent'}`} style={{ background: FACTIONS[c.owner].color }}>{c.name}<span className="block text-[10px] font-normal">{FACTIONS[c.owner].name}{player && c.owner === player ? ' · 自家' : ''}</span></button>
+<button type="button" key={'list-' + c.id} onClick={() => selectCity(c.id)} className={`min-h-[46px] rounded-xl text-white font-black text-sm touch-manipulation active:scale-[.97] border-2 ${sel === c.id ? 'border-black' : 'border-transparent'}`} style={{ background: FACTIONS[c.owner].color }}>{c.name}<span className="block text-[10px] font-normal">{FACTIONS[c.owner].name}{player && c.owner === player ? ' · 自家' : ''}</span></button>
 ))}
 </div>
 </div>
