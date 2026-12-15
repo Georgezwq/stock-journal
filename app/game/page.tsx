@@ -4,7 +4,7 @@
 * 规划：大地图(12城+道路) → 选势力 → 内政(征兵/开发/搜索) → 出征攻城
 * → 横版战斗(武将带兵对冲/士兵自动攻击/武将技/淘汰换将) → 占城 → 统一胜利
 * 纯前端状态 + localStorage 存档；美术全 CSS/Canvas，无外部图片。
-* 战斗v3(对标原版群英传2)：每方64兵方阵/锋矢阵、武将骑马大图披风大旗、原版技能名(半月斩/炎龙/五雷轰顶/落月弓/八面火)全屏特效+震屏+大字横幅、顶部VS栏、多层视差战场、敌将AI放技。
+* 战斗v4(对标原版群英传2)：每方120兵像素小人密密麻麻方阵铺满下半部、武将骑马大图披风大旗、原版技能名(半月斩/炎龙/五雷轰顶/落月弓/八面火)全屏特效+震屏+大字横幅、顶部VS栏、多层视差战场、敌将AI放技。
 * 后续可加：阵型、军师技、中国地图、存档槽。
 */
 import { useEffect, useMemo, useRef, useState} from 'react'
@@ -153,34 +153,26 @@ const g = generals.find(x => x.id === queue[0]); if (!g) return []
 const dir = side === 0 ? 1 : -1
 const genHp = g.hp + g.force * 2.6
 const units: BattleUnit[] = [{
-side, x: side === 0 ? 238 : 562, y: 262, hp: genHp, maxHp: genHp, gen: true, name: g.name, skill: g.skill,
+side, x: side === 0 ? 250 : 550, y: 302, hp: genHp, maxHp: genHp, gen: true, name: g.name, skill: g.skill,
 force: g.force, intel: g.intel, atkCd: 0, stype: g.type === '枪兵' ? '步兵' : g.type, phase: Math.random() * 6, atkAnim: 0, deadT: 0,
 }]
-// 原版式大军：每方64兵成阵。骑兵主将=锋矢阵(三角)，其余=方阵(8x8)；弓兵列于阵后
+// 原版式大军：每方120个像素小兵，12列x10排方阵密密麻麻铺满战场下半部；弓兵在后排，骑兵在前排
 const main: SoldierType = g.type === '枪兵' ? '步兵' : g.type
 const others = (['步兵', '弓兵', '骑兵'] as SoldierType[]).filter(t => t !== main)
-const n = 64
-const baseX = side === 0 ? 38 : 762
+const n = 120
 for (let i = 0; i < n; i++) {
-const stype: SoldierType = i % 2 === 0 ? main : others[i % 4 === 1 ? 0 : 1]
-const hp = stype === '骑兵' ? 34 : stype === '弓兵' ? 18 : 27
-let col: number, row: number
-if (main === '骑兵') {
-row = i % 8; col = Math.floor(i / 8)
-const spread = Math.abs(row - 3.5)
+const col = Math.floor(i / 10), row = i % 10
+// 前3列多骑兵/主兵种，后3列多弓兵，中间步兵为主，混编成阵
+const stype: SoldierType = col <= 2 ? (i % 3 === 0 ? main : '弓兵') : col >= 9 ? (i % 3 === 0 ? others[0] : main === '弓兵' ? '骑兵' : main) : (i % 4 === 0 ? main : i % 4 === 2 ? others[1] : '步兵')
+const hp = stype === '骑兵' ? 62 : stype === '弓兵' ? 34 : 50
+const jitterX = ((i * 37) % 7) - 3, jitterY = ((i * 53) % 7) - 3
 units.push({
-side, x: baseX + dir * (col * 17 + (3.5 - spread) * 9) + (stype === '弓兵' ? -dir * 30 : 0),
-y: 168 + row * 27 + (col % 2) * 5, hp, maxHp: hp, force: 50, intel: 50,
+side,
+x: (side === 0 ? 18 + col * 16.5 : 782 - col * 16.5) + jitterX,
+y: 196 + row * 21.5 + (col % 2) * 5 + jitterY,
+hp, maxHp: hp, force: 50, intel: 50,
 atkCd: Math.random() * 14, stype, phase: Math.random() * 6, atkAnim: 0, deadT: 0,
 })
-} else {
-col = Math.floor(i / 8); row = i % 8
-units.push({
-side, x: baseX + dir * col * 16 + (stype === '弓兵' ? -dir * 26 : stype === '骑兵' ? dir * 14 : 0),
-y: 166 + row * 27 + (col % 2) * 6, hp, maxHp: hp, force: 50, intel: 50,
-atkCd: Math.random() * 14, stype, phase: Math.random() * 6, atkAnim: 0, deadT: 0,
-})
-}
 }
 return units
 }
@@ -252,7 +244,7 @@ const flight = Math.max(10, dist / 11)
 arrows.push({ x: u.x + dir * 10, y: u.y - 18, vx: dir * 11, vy: -flight * 0.55, side: u.side, dmg: 5.5 * (0.8 + Math.random() * 0.5) })
 } else {
 u.atkCd = u.gen ? 13 : u.stype === '骑兵' ? 17 : 20
-let dmg = (u.gen ? 5 + u.force / 9 : u.stype === '骑兵' ? 6.5 : 4.2) * (0.7 + Math.random() * 0.6)
+let dmg = (u.gen ? 5 + u.force / 9 : u.stype === '骑兵' ? 5.2 : 3.4) * (0.7 + Math.random() * 0.6)
 if (!u.gen) dmg *= counterMul(u.stype, target.stype)
 if (!u.gen && u.stype === '骑兵' && !u.charged) { dmg *= 1.9; u.charged = true; particles.push(...burst(target.x, target.y - 14, ['#facc15', '#ffffff'], 8, 2.4)) }
 target.hp -= dmg
@@ -346,7 +338,7 @@ banner: { text: name, t: 26, color: colors[0] },
 }
 }
 
-// 战斗绘制 v3：800x420 原版式战场——多层视差背景/64兵方阵/武将骑马大图/全屏技能特效
+// 战斗绘制 v4：800x420 原版式战场——黄土平原/每方120像素小兵方阵/武将骑马压阵/全屏技能特效
 useEffect(() => {
 const cv = canvasRef.current; if (!cv || !battle) return
 const ctx = cv.getContext('2d'); if (!ctx) return
@@ -411,18 +403,18 @@ ctx.fillStyle = FACTIONS[battle.atkFaction].color
 ctx.beginPath(); ctx.moveTo(26, 252); ctx.lineTo(76, 266); ctx.lineTo(26, 282); ctx.closePath(); ctx.fill()
 ctx.fillStyle = '#fff'; ctx.font = 'bold 17px sans-serif'; ctx.fillText(FACTIONS[battle.atkFaction].name, 43, 273)
 // 地面：原野+土路+草石纹理
-const gnd = ctx.createLinearGradient(0, 330, 0, 420)
-if (night) { gnd.addColorStop(0, '#292524'); gnd.addColorStop(1, '#1c1917') } else { gnd.addColorStop(0, '#a16207'); gnd.addColorStop(0.4, '#854d0e'); gnd.addColorStop(1, '#713f12') }
-ctx.fillStyle = gnd; ctx.fillRect(-20, 332, 840, 100)
+const gnd = ctx.createLinearGradient(0, 178, 0, 420)
+if (night) { gnd.addColorStop(0, '#292524'); gnd.addColorStop(1, '#1c1917') } else { gnd.addColorStop(0, '#d6b48a'); gnd.addColorStop(0.4, '#c8a06e'); gnd.addColorStop(1, '#a87f4f') }
+ctx.fillStyle = gnd; ctx.fillRect(-20, 178, 840, 252)
 ctx.fillStyle = night ? 'rgba(255,255,255,.05)' : 'rgba(254,243,199,.35)'
-ctx.beginPath(); ctx.ellipse(400, 382, 430, 34, 0, 0, 7); ctx.fill()
+ctx.beginPath(); ctx.ellipse(400, 310, 430, 120, 0, 0, 7); ctx.fill()
 ctx.strokeStyle = night ? 'rgba(163,230,53,.25)' : 'rgba(101,163,13,.8)'; ctx.lineWidth = 1.6
 for (let i = 0; i < 90; i++) {
-const gx = (i * 89 + 13) % 800, gy = 340 + (i * 53) % 74
+const gx = (i * 89 + 13) % 800, gy = 196 + (i * 53) % 214
 ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx - 3, gy - 7); ctx.moveTo(gx + 3, gy); ctx.lineTo(gx + 5, gy - 8); ctx.stroke()
 }
 ctx.fillStyle = night ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.22)'
-for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((i * 131 + 40) % 800, 344 + (i * 61) % 68, 5 + (i % 3) * 3, 2.6, 0, 0, 7); ctx.fill() }
+for (let i = 0; i < 40; i++) { ctx.beginPath(); ctx.ellipse((i * 131 + 40) % 800, 200 + (i * 61) % 204, 5 + (i % 3) * 3, 2.6, 0, 0, 7); ctx.fill() }
 // 箭矢
 ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2
 for (const a of battle.arrows) { ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(a.x - a.vx * 1.15, a.y - a.vy * 1.15); ctx.stroke() }
@@ -509,61 +501,59 @@ ctx.strokeStyle = `rgba(165,243,252,${atk * 0.7})`; ctx.lineWidth = 4
 ctx.beginPath(); ctx.arc(hx, hy, 50, dir > 0 ? -0.85 : Math.PI - 0.55, dir > 0 ? 0.55 : Math.PI + 0.85, dir < 0); ctx.stroke()
 }
 } else {
-// ===== 士兵小人（盔甲/武器/盾/旗） =====
+// ===== 像素小兵（方块头盔甲武器，纯fillRect保手机流畅；越靠前越大） =====
 flagIdx++
-const isFlag = flagIdx % 11 === 0
+const isFlag = flagIdx % 15 === 0
+const sc = 0.78 + Math.max(0, Math.min(1, (u.y - 190) / 220)) * 0.5
+const legSwing = Math.round(Math.sin(u.phase) * 3 * sc)
 if (u.stype === '骑兵') {
-ctx.fillStyle = '#44403c'
-ctx.beginPath(); ctx.ellipse(0, -5, 14, 7, 0, 0, 7); ctx.fill()
-ctx.beginPath(); ctx.ellipse(dir * 14, -12, 6, 4.2, dir * -0.55, 0, 7); ctx.fill()
-ctx.strokeStyle = '#44403c'; ctx.lineWidth = 3; ctx.lineCap = 'round'
-for (const lx of [-9, -3, 6, 11]) { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + (lx % 2 ? swing : -swing), 12); ctx.stroke() }
-ctx.strokeStyle = '#1c1917'; ctx.lineWidth = 2.4
-ctx.beginPath(); ctx.moveTo(-dir * 14, -8); ctx.lineTo(-dir * 19, 3); ctx.stroke()
+// 马：方块马身/马头/四腿/尾
+ctx.fillStyle = '#57534e'
+ctx.fillRect(-11 * sc, -9 * sc, 22 * sc, 8 * sc)
+ctx.fillRect(dir > 0 ? 9 * sc : -16 * sc, -15 * sc, 7 * sc, 7 * sc)
+ctx.fillRect(dir > 0 ? 14 * sc : -17 * sc, -18 * sc, 3 * sc, 4 * sc)
+ctx.fillStyle = '#292524'
+ctx.fillRect(-dir * 13 * sc - 2 * sc, -10 * sc, 3 * sc, 10 * sc)
+for (const lx of [-9, -4, 5, 9]) ctx.fillRect((lx + (lx % 2 ? legSwing / sc : -legSwing / sc)) * sc, -2 * sc, 3 * sc, 11 * sc)
+ctx.fillStyle = color; ctx.fillRect(-6 * sc, -12 * sc, 12 * sc, 4 * sc)
 }
-const bodyY = u.stype === '骑兵' ? -25 : -10
+const by = u.stype === '骑兵' ? -26 * sc : -13 * sc
 if (u.stype !== '骑兵') {
-ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 3.4; ctx.lineCap = 'round'
-ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(swing, 13); ctx.stroke()
-ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-swing, 13); ctx.stroke()
+ctx.fillStyle = '#1f2937'
+ctx.fillRect(-4 * sc + legSwing, -2 * sc, 3.4 * sc, 11 * sc)
+ctx.fillRect(1 * sc - legSwing, -2 * sc, 3.4 * sc, 11 * sc)
 }
-// 甲身（势力色+深色下摆+腰带）
+// 甲身：势力色方块+深色下摆+金腰带+护心
+ctx.fillStyle = color; ctx.fillRect(-6 * sc, by, 12 * sc, 14 * sc)
+ctx.fillStyle = dark; ctx.fillRect(-6 * sc, by + 10 * sc, 12 * sc, 4 * sc)
+ctx.fillStyle = '#fbbf24'; ctx.fillRect(-6 * sc, by + 8 * sc, 12 * sc, 2 * sc)
+ctx.fillRect(-2 * sc, by + 3 * sc, 4 * sc, 4 * sc)
+// 方块头+盔+红缨
+ctx.fillStyle = '#fcd9b8'; ctx.fillRect(-4 * sc, by - 8 * sc, 8 * sc, 8 * sc)
+ctx.fillStyle = dark; ctx.fillRect(-5 * sc, by - 11 * sc, 10 * sc, 5 * sc)
+ctx.fillStyle = '#ef4444'; ctx.fillRect(-1.4 * sc, by - 15 * sc, 2.8 * sc, 5 * sc)
+if (isFlag) {
+ctx.fillStyle = '#292524'; ctx.fillRect(-dir * 8 * sc - 1, by - 30 * sc, 2.4, 42 * sc)
 ctx.fillStyle = color
-ctx.beginPath(); ctx.roundRect(-6.4, bodyY, 12.8, 17, 3.6); ctx.fill()
-ctx.fillStyle = dark; ctx.fillRect(-6.4, bodyY + 12, 12.8, 5)
-ctx.fillStyle = '#fbbf24'; ctx.fillRect(-6.4, bodyY + 9.4, 12.8, 2.2)
-// 头+盔+缨
-ctx.fillStyle = '#fcd9b8'; ctx.beginPath(); ctx.arc(0, bodyY - 5.6, 5.9, 0, 7); ctx.fill()
-ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(0, bodyY - 7, 6.3, Math.PI, 0); ctx.fill()
-ctx.fillStyle = '#ef4444'; ctx.fillRect(-1.2, bodyY - 15.5, 2.4, 4.6)
-if (isFlag) { // 旗手：小旗
-ctx.strokeStyle = '#292524'; ctx.lineWidth = 2
-ctx.beginPath(); ctx.moveTo(-dir * 7, 12); ctx.lineTo(-dir * 7, -34); ctx.stroke()
-ctx.fillStyle = color
-ctx.beginPath(); ctx.moveTo(-dir * 7, -34); ctx.lineTo(-dir * 7 + dir * 19, -29); ctx.lineTo(-dir * 7, -23); ctx.closePath(); ctx.fill()
+ctx.beginPath(); ctx.moveTo(-dir * 8 * sc, by - 30 * sc); ctx.lineTo(-dir * 8 * sc + dir * 20 * sc, by - 25 * sc); ctx.lineTo(-dir * 8 * sc, by - 19 * sc); ctx.closePath(); ctx.fill()
 }
 // 武器
+const jab = atk * 6 * sc
 if (u.stype === '弓兵') {
-ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6
-ctx.beginPath(); ctx.arc(dir * 10, bodyY + 7, 11.5, -1.3, 1.3, dir < 0); ctx.stroke()
-ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 1
-ctx.beginPath(); ctx.moveTo(dir * 13.4, bodyY - 3.4); ctx.lineTo(dir * 13.4 - dir * atk * 5, bodyY + 7); ctx.lineTo(dir * 13.4, bodyY + 17.4); ctx.stroke()
-} else if (u.stype === '骑兵') {
-const ang = -0.5 + atk * 1.5
-ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.8
-ctx.beginPath(); ctx.moveTo(dir * 5, bodyY + 6); ctx.lineTo(dir * 5 + Math.cos(ang) * 27 * dir, bodyY + 6 + Math.sin(ang) * 27); ctx.stroke()
-ctx.fillStyle = '#e5e7eb'
-ctx.beginPath(); ctx.arc(dir * 5 + Math.cos(ang) * 28 * dir, bodyY + 6 + Math.sin(ang) * 28, 2.6, 0, 7); ctx.fill()
+ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.4 * sc
+ctx.beginPath(); ctx.arc(dir * 9 * sc, by + 6 * sc, 10 * sc, -1.3, 1.3, dir < 0); ctx.stroke()
+ctx.strokeStyle = 'rgba(255,255,255,.9)'; ctx.lineWidth = 1
+ctx.beginPath(); ctx.moveTo(dir * 12 * sc, by - 3 * sc); ctx.lineTo(dir * 12 * sc, by + 15 * sc); ctx.stroke()
 } else {
-// 步兵：长枪+盾
-const jab = atk * 7
-ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.6
-ctx.beginPath(); ctx.moveTo(dir * 4, bodyY + 9); ctx.lineTo(dir * (26 + jab), bodyY + 1); ctx.stroke()
+// 长枪斜指前方+枪尖，步兵带盾
+ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2.4 * sc; ctx.lineCap = 'round'
+ctx.beginPath(); ctx.moveTo(dir * 4 * sc, by + 8 * sc); ctx.lineTo(dir * (24 * sc + jab), by - 2 * sc); ctx.stroke()
 ctx.fillStyle = '#e5e7eb'
-ctx.beginPath(); ctx.moveTo(dir * (26 + jab), bodyY - 2); ctx.lineTo(dir * (33 + jab), bodyY + 1); ctx.lineTo(dir * (26 + jab), bodyY + 4); ctx.closePath(); ctx.fill()
-ctx.fillStyle = dark
-ctx.beginPath(); ctx.roundRect(dir > 0 ? 5 : -13, bodyY + 3, 8, 14, 2.5); ctx.fill()
-ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 1.4; ctx.stroke()
+ctx.beginPath(); ctx.moveTo(dir * (24 * sc + jab), by - 5 * sc); ctx.lineTo(dir * (31 * sc + jab), by - 2 * sc); ctx.lineTo(dir * (24 * sc + jab), by + 1 * sc); ctx.closePath(); ctx.fill()
+if (u.stype === '步兵') {
+ctx.fillStyle = dark; ctx.fillRect(dir > 0 ? 4 * sc : -11 * sc, by + 2 * sc, 7 * sc, 12 * sc)
+ctx.fillStyle = '#fbbf24'; ctx.fillRect(dir > 0 ? 4 * sc : -11 * sc, by + 2 * sc, 7 * sc, 2 * sc)
+}
 }
 }
 ctx.restore()
