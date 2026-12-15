@@ -71,7 +71,7 @@ export default function HealthPage() {
   const [pulse, setPulse] = useState('')
   const [notes, setNotes] = useState('')
   const [showOlderRecords, setShowOlderRecords] = useState(false)
-  const [trendRange, setTrendRange] = useState<'30' | '90' | 'all'>('30')
+  const [trendRange, setTrendRange] = useState<'30' | '90' | 'all'>('all')
 
   useEffect(() => {
     if (profileId) void loadRecords()
