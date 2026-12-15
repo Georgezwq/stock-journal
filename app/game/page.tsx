@@ -217,7 +217,7 @@ if (!battle || battle.over) return
 const timer = setInterval(() => {
 const b = battleRef.current; if (!b || b.over) return
 const prevHp = b.units.map(u => u.hp)
-let units = b.units.map(u => ({ ...u, moving: false, animT: Math.max(0,(u.animT||0)-1) }))
+let units: BattleUnit[] = b.units.map(u => ({ ...u, moving: false, animT: Math.max(0,(u.animT||0)-1) }))
 let particles = b.particles.filter(pt => pt.t > 0).map(pt => ({ ...pt, x: pt.x + pt.vx, y: pt.y + pt.vy, vy: pt.vy + (pt.color === '#f97316' || pt.color === '#ef4444' ? -0.12 : 0.08), t: pt.t - 1 }))
 let arrows = b.arrows.map(a => ({ ...a, x: a.x + a.vx, y: a.y + a.vy, vy: a.vy + 0.55 }))
 const banner = b.banner && b.banner.t > 0 ? { ...b.banner, t: b.banner.t - 1 } : null
