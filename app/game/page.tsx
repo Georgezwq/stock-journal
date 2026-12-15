@@ -65,6 +65,8 @@ const [sel, setSel] = useState<string | null>(null)
 const [msg, setMsg] = useState('选择势力，开始统一天下。')
 const [battle, setBattle] = useState<Battle | null>(null)
 const canvasRef = useRef<HTMLCanvasElement>(null)
+const panelRef = useRef<HTMLDivElement>(null)
+function selectCity(id: string) { setSel(id); const c = cities.find(x => x.id === id); if (c) setMsg(`已选中${c.name}（${FACTIONS[c.owner].name}）${player && c.owner === player ? '：下方可内政或出征。' : '：这是敌城，先选中相邻的自家城再出征。'}`); setTimeout(() => panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60) }
 const battleRef = useRef<Battle | null>(null)
 battleRef.current = battle
 
@@ -85,7 +87,7 @@ if (player) localStorage.setItem('sanguo-save', JSON.stringify({ player, cities,
 }, [player, cities, generals, gold, turn])
 
 function start(f: FactionId) {
-setPlayer(f); setCities(INIT_CITIES); setGenerals(INIT_GENERALS); setGold(600); setTurn(1); setSel(null); setBattle(null)
+setPlayer(f); setCities(INIT_CITIES); setGenerals(INIT_GENERALS); setGold(600); setTurn(1); setSel(INIT_CITIES.find(c => c.owner === f)?.id || null); setBattle(null)
 setMsg(`你选择了${FACTIONS[f].name}（${FACTIONS[f].lord}）。点自家城池内政，点相邻敌城出征。`)
 }
 function reset() { localStorage.removeItem('sanguo-save'); setPlayer(null); setBattle(null); setSel(null)}
@@ -247,17 +249,17 @@ const selCity = sel? cityById[sel]: null
 const attackTargets = selCity && player && selCity.owner === player? selCity.links.map(id => cityById[id]).filter(c => c.owner!== player): []
 
 return (
-<div className="min-h-full bg-amber-50 p-3 md:p-6 max-w-5xl mx-auto">
+<div className="min-h-full bg-amber-50 p-3 pb-28 md:p-6 md:pb-6 max-w-5xl mx-auto" style={{ touchAction: 'manipulation', WebkitTapHighlightColor: 'transparent' }}>
 <div className="flex items-center justify-between flex-wrap gap-2">
 <h1 className="text-2xl md:text-3xl font-black text-amber-900">三国群英传 · 网页版</h1>
-{player && <button onClick={reset} className="px-3 py-2 rounded-lg bg-white border text-sm">重开一局</button>}
+{player && <button type="button" onClick={reset} className="px-3 py-2 rounded-lg bg-white border text-sm">重开一局</button>}
 </div>
 <p className="text-sm text-amber-800 mt-1">内政 → 出征 → 横版战斗放武将技 → 占城统一。最小可玩版，后续慢慢加内容。</p>
 
 {!player? (
 <div className="grid md:grid-cols-3 gap-3 mt-5">
 {(Object.keys(FACTIONS) as FactionId[]).map(f => (
-<button key={f} onClick={() => start(f)} className="rounded-2xl p-5 text-left text-white shadow active:scale-[.98]" style={{ background: FACTIONS[f].color}}>
+<button type="button" key={f} onClick={() => start(f)} className="rounded-2xl p-5 text-left text-white shadow active:scale-[.98]" style={{ background: FACTIONS[f].color}}>
 <div className="text-4xl font-black">{FACTIONS[f].name}</div>
 <div className="mt-1 font-bold">君主：{FACTIONS[f].lord}</div>
 <div className="text-sm opacity-90">{FACTIONS[f].desc}</div>
@@ -272,46 +274,54 @@ return (
 <span className="px-3 py-2 rounded-lg bg-white border">回合 {turn}</span>
 <span className="px-3 py-2 rounded-lg bg-white border">金钱 {gold}</span>
 <span className="px-3 py-2 rounded-lg bg-white border">城池 {myCities.length}/{cities.length}</span>
-<button onClick={endTurn} disabled={!!battle &&!battle.over} className="px-4 py-2 rounded-lg bg-amber-700 text-white disabled:opacity-40">结束回合</button>
+<button type="button" onClick={endTurn} disabled={!!battle &&!battle.over} className="px-4 py-2 rounded-lg bg-amber-700 text-white disabled:opacity-40">结束回合</button>
 </div>
 <div className="mt-2 px-3 py-2 rounded-lg bg-white border text-sm">{won? '天下统一！你就是新的霸主。': lost? '城池尽失……重开一局再战。': msg}</div>
 
 {battle? (
 <div className="mt-3">
-<canvas ref={canvasRef} width={800} height={300} className="w-full rounded-2xl border shadow" />
+<canvas ref={canvasRef} width={800} height={300} className="w-full rounded-2xl border shadow pointer-events-none" />
 <div className="flex items-center gap-2 mt-2">
 <div className="flex-1 h-4 bg-gray-200 rounded-full overflow-hidden"><div className="h-full bg-orange-500 transition-all" style={{ width: `${battle.energy}%`}} /></div>
 <span className="text-xs font-bold">技力 {Math.floor(battle.energy)}</span>
 </div>
 <p className="text-sm mt-1 font-bold">{battle.log}</p>
 {battle.over? (
-<button onClick={() => setBattle(null)} className="mt-2 w-full py-4 rounded-xl bg-amber-700 text-white text-lg font-black">{battle.over} · 返回大地图</button>
+<button type="button" onClick={() => setBattle(null)} className="mt-2 w-full py-4 rounded-xl bg-amber-700 text-white text-lg font-black">{battle.over} · 返回大地图</button>
 ): (
-<button onClick={castSkill} disabled={battle.energy < 50} className="mt-2 w-full py-4 rounded-xl bg-red-600 text-white text-lg font-black disabled:opacity-40">
+<button type="button" onClick={castSkill} disabled={battle.energy < 50} className="mt-2 w-full min-h-[64px] py-4 rounded-xl bg-red-600 text-white text-lg font-black disabled:opacity-40 touch-manipulation active:scale-[.98]">
 发动武将技（需50技力）
 </button>
 )}
 </div>
 ): (
 <>
-<div className="relative mt-3 rounded-2xl border shadow overflow-hidden" style={{ height: 420, background: 'linear-gradient(160deg,#fef3c7,#fde68a 45%,#a7f3d0)'}}>
-<svg className="absolute inset-0 w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+<div className="relative mt-3 rounded-2xl border shadow overflow-hidden" style={{ height: 540, background: 'linear-gradient(160deg,#fef3c7,#fde68a 45%,#a7f3d0)'}}>
+<svg className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
 {cities.flatMap(c => c.links.filter(l => c.id < l).map(l => (
 <line key={c.id + l} x1={c.x} y1={c.y} x2={cityById[l].x} y2={cityById[l].y} stroke="#92400e" strokeWidth="0.7" strokeDasharray="2 1.4" opacity="0.6" />
 )))}
 </svg>
 {cities.map(c => (
-<button key={c.id} onClick={() => setSel(c.id)}
-className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl px-2 py-1.5 text-white font-black shadow border-2 ${sel === c.id? 'border-black scale-110 z-10': 'border-white/70'}`}
-style={{ left: `${c.x}%`, top: `${c.y}%`, background: FACTIONS[c.owner].color, fontSize: 13}}>
+<button type="button" key={c.id} onClick={() => selectCity(c.id)} aria-label={`选中${c.name}`}
+className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-xl px-2 text-white font-black shadow border-2 touch-manipulation active:scale-95 ${sel === c.id? 'border-black scale-110 z-20': 'border-white/70 z-10'}`}
+style={{ left: `${c.x}%`, top: `${c.y}%`, background: FACTIONS[c.owner].color, fontSize: 14, minWidth: 68, minHeight: 54, paddingTop: 8, paddingBottom: 8}}>
 {c.name}
 <span className="block text-[10px] font-normal">{FACTIONS[c.owner].name} · 开发{c.dev}</span>
 </button>
 ))}
 </div>
 
-{selCity && (
 <div className="mt-3 bg-white rounded-2xl border p-3">
+<div className="font-black text-sm mb-2">点城池（地图点不准就点这里）</div>
+<div className="grid grid-cols-3 gap-2">
+{cities.map(c => (
+<button type="button" key={'list-' + c.id} onClick={() => selectCity(c.id)} className={`min-h-[52px] rounded-xl text-white font-black touch-manipulation active:scale-[.97] border-2 ${sel === c.id ? 'border-black' : 'border-transparent'}`} style={{ background: FACTIONS[c.owner].color }}>{c.name}<span className="block text-[10px] font-normal">{FACTIONS[c.owner].name}{player && c.owner === player ? ' · 自家' : ''}</span></button>
+))}
+</div>
+</div>
+{selCity && (
+<div ref={panelRef} className="mt-3 bg-white rounded-2xl border-2 border-amber-600 p-3 scroll-mt-4">
 <div className="font-black text-lg">{selCity.name} <span className="text-sm" style={{ color: FACTIONS[selCity.owner].color}}>（{FACTIONS[selCity.owner].name}）</span></div>
 <div className="text-sm mt-1 space-y-1">
 {gensIn(selCity.id).length === 0 && <div className="text-gray-500">无武将驻守</div>}
@@ -325,14 +335,14 @@ style={{ left: `${c.x}%`, top: `${c.y}%`, background: FACTIONS[c.owner].color, f
 {selCity.owner === player && (
 <>
 <div className="grid grid-cols-3 gap-2 mt-3">
-<button onClick={() => internal('recruit')} className="py-3 rounded-xl bg-blue-600 text-white font-bold">征兵 100金</button>
-<button onClick={() => internal('develop')} className="py-3 rounded-xl bg-green-600 text-white font-bold">开发 120金</button>
-<button onClick={() => internal('search')} className="py-3 rounded-xl bg-purple-600 text-white font-bold">搜索 80金</button>
+<button type="button" onClick={() => internal('recruit')} className="min-h-[56px] py-3 rounded-xl touch-manipulation active:scale-[.97] bg-blue-600 text-white font-bold">征兵 100金</button>
+<button type="button" onClick={() => internal('develop')} className="min-h-[56px] py-3 rounded-xl touch-manipulation active:scale-[.97] bg-green-600 text-white font-bold">开发 120金</button>
+<button type="button" onClick={() => internal('search')} className="min-h-[56px] py-3 rounded-xl touch-manipulation active:scale-[.97] bg-purple-600 text-white font-bold">搜索 80金</button>
 </div>
 {attackTargets.length > 0 && (
 <div className="mt-2 space-y-2">
 {attackTargets.map(t => (
-<button key={t.id} onClick={() => attack(t.id)} className="w-full py-3.5 rounded-xl bg-red-600 text-white font-black text-base">
+<button type="button" key={t.id} onClick={() => attack(t.id)} className="w-full min-h-[60px] py-3.5 rounded-xl touch-manipulation active:scale-[.98] bg-red-600 text-white font-black text-base">
 出征攻打{t.name}（{FACTIONS[t.owner].name}，守将{gensIn(t.id, t.owner).map(g => g.name).join('、') || '无'}）
 </button>
 ))}
