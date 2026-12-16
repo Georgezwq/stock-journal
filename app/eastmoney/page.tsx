@@ -33,11 +33,20 @@ const NAMES: Record<string, string> = {
   MSFT: '微软', AMZN: '亚马逊', META: 'Meta', AMD: 'AMD', AVGO: '博通',
   MU: '美光', WDC: '西部数据', STX: '希捷', ORCL: '甲骨文', NFLX: '奈飞',
   '^IXIC': '纳斯达克', '^GSPC': '标普500', '^DJI': '道琼斯',
+  '000001.SS': '上证指数', '399001.SZ': '深证成指', '399006.SZ': '创业板指',
+  '^HSI': '恒生指数',
+  '600519.SS': '贵州茅台', '300750.SZ': '宁德时代', '000001.SZ': '平安银行',
+  '601318.SS': '中国平安', '002594.SZ': '比亚迪', '600036.SS': '招商银行',
+  '0700.HK': '腾讯控股', '9988.HK': '阿里巴巴', '3690.HK': '美团',
+  '1810.HK': '小米集团', '9618.HK': '京东集团', '0005.HK': '汇丰控股',
 }
 
-const INDICES = ['^IXIC', '^GSPC', '^DJI']
-const DEFAULT_WATCH = ['NVDA', 'GOOGL', 'SNDK', 'AAPL', 'TSLA', 'MSFT', 'AMZN', 'META']
-const STORAGE_KEY = 'eastmoney-watchlist-v1'
+const INDICES = ['000001.SS', '399001.SZ', '399006.SZ', '^HSI', '^IXIC', '^GSPC', '^DJI']
+const DEFAULT_WATCH = [
+  'NVDA', 'GOOGL', 'SNDK', 'AAPL', 'TSLA', 'MSFT', 'AMZN', 'META',
+  '600519.SS', '300750.SZ', '0700.HK', '9988.HK',
+]
+const STORAGE_KEY = 'eastmoney-watchlist-v2'
 
 const UP = '#f6465d'
 const DOWN = '#2ebd85'
@@ -79,11 +88,14 @@ export default function EastMoneyPage() {
 
   useEffect(() => {
     try {
-      const saved = window.localStorage.getItem(STORAGE_KEY)
+      const saved =
+        window.localStorage.getItem(STORAGE_KEY) ??
+        window.localStorage.getItem('eastmoney-watchlist-v1')
       if (saved) {
         const list = JSON.parse(saved) as string[]
         if (Array.isArray(list) && list.length > 0) {
-          setWatchlist(list)
+          const merged = [...list, ...DEFAULT_WATCH.filter((x) => !list.includes(x))]
+          setWatchlist(merged)
           setSelected(list[0])
         }
       }
@@ -255,7 +267,11 @@ export default function EastMoneyPage() {
   }, [draw])
 
   const addSymbol = (): void => {
-    const s = newSymbol.trim().toUpperCase()
+    let s = newSymbol.trim().toUpperCase()
+    // A股6位纯数字自动补后缀：6/9开头沪市，其余深市
+    if (/^\d{6}$/.test(s)) s = s + (/^[69]/.test(s) ? '.SS' : '.SZ')
+    // 港股1-5位纯数字补齐4位加.HK
+    else if (/^\d{1,5}$/.test(s)) s = s.padStart(4, '0') + '.HK'
     if (!/^[A-Z0-9.^=-]{1,12}$/.test(s)) return
     if (!watchlist.includes(s)) saveWatchlist([...watchlist, s])
     setNewSymbol('')
@@ -275,7 +291,7 @@ export default function EastMoneyPage() {
       {/* 顶栏 */}
       <header className="sticky top-0 z-20 bg-[#c8161d] px-4 py-3 flex items-center gap-3">
         <span className="text-xl font-bold tracking-wide">东方财富</span>
-        <span className="text-xs bg-white/20 rounded px-1.5 py-0.5">美股行情</span>
+        <span className="text-xs bg-white/20 rounded px-1.5 py-0.5">A股·港股·美股</span>
         <span className="flex-1" />
         <span className="text-[11px] text-white/85">
           {source === 'mock' ? '模拟数据' : source === 'yahoo' ? 'Yahoo延迟行情' : ''}
@@ -293,7 +309,7 @@ export default function EastMoneyPage() {
       </header>
 
       {/* 大盘指数 */}
-      <section className="grid grid-cols-3 gap-2 px-3 pt-3">
+      <section className="grid grid-cols-4 gap-2 px-3 pt-3">
         {INDICES.map((sym) => {
           const q = quotes[sym]
           const c = q ? colorOf(q.change) : FLAT
@@ -458,7 +474,7 @@ export default function EastMoneyPage() {
             onKeyDown={(e) => {
               if (e.key === 'Enter') addSymbol()
             }}
-            placeholder="输入代码，如 AMD"
+            placeholder="代码：AMD / 600519 / 0700"
             className="flex-1 min-h-[48px] rounded-lg bg-[#151a26] px-3 text-base outline-none border border-white/10 focus:border-[#c8161d]"
           />
           <button

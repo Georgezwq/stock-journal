@@ -31,6 +31,8 @@ const INTERVALS: Record<RangeKey, string> = {
 const MOCK_BASE: Record<string, number> = {
   NVDA: 122, GOOGL: 305, SNDK: 210, AAPL: 262, TSLA: 438, MSFT: 512,
   AMZN: 228, META: 655, '^IXIC': 23200, '^GSPC': 6820, '^DJI': 47600,
+  '000001.SS': 3400, '399001.SZ': 10800, '399006.SZ': 2200, '^HSI': 26000,
+  '600519.SS': 1450, '300750.SZ': 360, '0700.HK': 620, '9988.HK': 160,
 }
 
 function seedOf(s: string): number {
