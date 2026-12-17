@@ -213,7 +213,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
     const saved = records
       .filter(record => record.date.slice(0, 10) >= dates[0] && record.date.slice(0, 10) <= dates[6])
       .flatMap(record => record.sets)
-      .filter(set => set.exerciseType === type)
+      .filter(set => set.exerciseType === type || (type === 'pullups' && set.exerciseType === 'pullupsOverhand'))
       .reduce((sum, set) => sum + (set.value ?? set.count), 0)
     return saved + (optimisticAdds[type] ?? 0)
   }
@@ -229,7 +229,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
         return recordDate >= '2026-12-07' && recordDate < weekStartDate
       })
       .flatMap(record => record.sets)
-      .filter(set => set.exerciseType === item.type)
+      .filter(set => set.exerciseType === item.type || (item.type === 'pullups' && set.exerciseType === 'pullupsOverhand'))
       .reduce((sum, set) => sum + (set.value ?? set.count), 0)
     const previousDebt = Math.max(0, baseTarget * elapsedWeeks - recordedBeforeWeek)
     return baseTarget + previousDebt

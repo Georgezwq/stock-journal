@@ -11,7 +11,7 @@ import { useHealthProfile } from '@/hooks/useHealthProfile'
 import { newClientRequestId, reliableJsonPost } from '@/lib/reliable-fetch'
 import WeeklyTrainingPlan from './WeeklyTrainingPlan'
 
-type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'situps' | 'pullups' | 'burpees' | 'jumpingjacks'
+type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'situps' | 'pullups' | 'pullupsOverhand' | 'burpees' | 'jumpingjacks'
 type ExerciseSet = { id: string; count: number; exerciseType: ExerciseType; value: number | null; calories: number | null; recordedAt: string }
 type Exercise = { id: string; date: string; pushups: number | null; sets: ExerciseSet[] }
 type ExerciseSaveResult = Exercise & { incremental?: boolean }
@@ -59,7 +59,8 @@ const options: ExerciseOption[] = [
   { type: 'run10k', icon: '🚶', name: '10 公里跑/走', unit: '次', hint: '完成 10 公里即可，不记录用时；热量≈体重×10' },
   { type: 'runCustom', icon: '🚶', name: '自定义公里跑/走', unit: '公里', hint: '输入实际公里数，可带小数；热量≈体重×公里数' },
   { type: 'situps', icon: '🧘', name: '仰卧起坐', unit: '个', hint: '约 0.3 kcal/个' },
-  { type: 'pullups', icon: '🏋️', name: '引体向上', unit: '个', hint: '约 1 kcal/个' },
+  { type: 'pullups', icon: '🏋️', name: '引体向上（反手）', unit: '个', hint: '约 1 kcal/个' },
+  { type: 'pullupsOverhand', icon: '🏋️', name: '引体向上（正手）', unit: '个', hint: '约 1 kcal/个' },
   { type: 'burpees', icon: '🔥', name: '波比跳', unit: '个', hint: '约 0.8 kcal/个' },
   { type: 'jumpingjacks', icon: '⭐', name: '开合跳', unit: '个', hint: '约 0.2 kcal/个' },
 ]
@@ -298,14 +299,16 @@ export default function ExercisePage() {
     {view === 'pft' && (() => {
       const bestOf = (type: ExerciseType) => allSets.filter(set => (set.exerciseType || 'pushups') === type).reduce((best, set) => Math.max(best, shownValue(set)), 0)
       const pushups = Math.max(bestOf('pushups'), pftBaseline.pushups)
-      const pullups = Math.max(bestOf('pullups'), pftBaseline.pullups)
+      const pullupsUnderhand = Math.max(bestOf('pullups'), pftBaseline.pullups)
+      const pullupsOverhand = bestOf('pullupsOverhand')
+      const pullups = Math.max(pullupsUnderhand, pullupsOverhand)
       const plankMinutesBest = bestOf('plank')
       const plankSeconds = Math.round(plankMinutesBest * 60)
       const upper = Math.max(pushupScore(pushups), pullupScore(pullups))
       const total = upper + (plankSeconds > 0 ? plankScore(plankSeconds) : 0)
       const rows = [
         { name: '俯卧撑（2分钟）', current: `${pushups} 个`, score: pushupScore(pushups), max: 70, next: '下一档 62 个 = 60 分 · 76 个封顶 70 分' },
-        { name: '引体向上（反手算数）', current: `${pullups} 个`, score: pullupScore(pullups), max: 100, next: '下一档 9 个 = 55 分 · 13 个 = 70 分 · 21 个 = 100 分' },
+        { name: '引体向上（正反手取高）', current: `${pullups} 个（反手 ${pullupsUnderhand} · 正手 ${pullupsOverhand}）`, score: pullupScore(pullups), max: 100, next: '下一档 9 个 = 55 分 · 13 个 = 70 分 · 21 个 = 100 分' },
         { name: '平板支撑', current: plankSeconds > 0 ? `${Math.floor(plankSeconds / 60)} 分 ${plankSeconds % 60} 秒` : '待测', score: plankSeconds > 0 ? plankScore(plankSeconds) : 0, max: 100, next: '先测底数 · 1分10秒 = 40 分 · 2分02秒 = 60 分 · 3分45秒 = 100 分' },
       ]
       return <section className="rounded-2xl border bg-white p-4 shadow-sm">
