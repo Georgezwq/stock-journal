@@ -53,10 +53,6 @@ const options: ExerciseOption[] = [
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
   { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'run1k', icon: '🚶', name: '1 公里跑/走', unit: '次', hint: '完成 1 公里即可，不记录用时；热量≈体重×1' },
-  { type: 'run2k', icon: '🚶', name: '2 公里跑/走', unit: '次', hint: '完成 2 公里即可，不记录用时；热量≈体重×2' },
-  { type: 'run3k', icon: '🚶', name: '3 公里跑/走', unit: '次', hint: '完成 3 公里即可，不记录用时；热量≈体重×3' },
-  { type: 'run5k', icon: '🚶', name: '5 公里跑/走', unit: '次', hint: '完成 5 公里即可，不记录用时；热量≈体重×5' },
-  { type: 'run10k', icon: '🚶', name: '10 公里跑/走', unit: '次', hint: '完成 10 公里即可，不记录用时；热量≈体重×10' },
   { type: 'runCustom', icon: '🚶', name: '自定义公里跑/走', unit: '公里', hint: '输入实际公里数，可带小数；热量≈体重×公里数' },
   { type: 'situps', icon: '🧘', name: '仰卧起坐', unit: '个', hint: '约 0.3 kcal/个' },
   { type: 'pullups', icon: '🏋️', name: '引体向上（反手）', unit: '个', hint: '约 1 kcal/个' },
@@ -84,7 +80,14 @@ const plankScore = (seconds: number) => pftScore(seconds, [[70, 40], [122, 60], 
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const isDurationType = (type: ExerciseType) => type === 'plank' || type === 'farmerCarry20' || type === 'suitcaseCarry10'
 const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run2k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
-const optionFor = (type: ExerciseType) => options.find(item => item.type === type) ?? options[0]
+// 历史兼容：2/3/5/10公里档位已下线，仅用于显示旧记录名称，不出现在选择列表
+const legacyOptions: ExerciseOption[] = [
+  { type: 'run2k', icon: '🚶', name: '2 公里跑/走', unit: '次', hint: '历史记录' },
+  { type: 'run3k', icon: '🚶', name: '3 公里跑/走', unit: '次', hint: '历史记录' },
+  { type: 'run5k', icon: '🚶', name: '5 公里跑/走', unit: '次', hint: '历史记录' },
+  { type: 'run10k', icon: '🚶', name: '10 公里跑/走', unit: '次', hint: '历史记录' },
+]
+const optionFor = (type: ExerciseType) => options.find(item => item.type === type) ?? legacyOptions.find(item => item.type === type) ?? options[0]
 const shownValue = (set: ExerciseSet) => set.value ?? set.count
 const caloriesFor = (set: ExerciseSet) => set.calories ?? (set.exerciseType === 'pushups' ? shownValue(set) * 0.35 : 0)
 const displaySetValue = (set: ExerciseSet) => {
