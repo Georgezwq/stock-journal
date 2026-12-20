@@ -15,7 +15,7 @@ const simplePlan: PlanDay[] = [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 5 },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 2, reps: 8 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 1, reps: 10, note: '每侧' },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -26,7 +26,7 @@ const simplePlan: PlanDay[] = [
     { type: 'oneArmDumbbellRow5', name: '单臂哑铃划船（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 1, reps: 8, note: '每侧' },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -37,7 +37,7 @@ const simplePlan: PlanDay[] = [
     { type: 'lateralRaise10', name: '哑铃侧平举（双手各 10kg）', sets: 1, reps: 5 },
     { type: 'deadBug', name: '死虫式', sets: 2, reps: 6, note: '每侧' },
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 10 },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -49,7 +49,7 @@ const simplePlan: PlanDay[] = [
     { type: 'seatedReverseFly5', name: '坐姿反向飞鸟（双手各 5kg）', sets: 1, reps: 8 },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 15, unit: '秒' },
     { type: 'deadBug', name: '死虫式', sets: 1, reps: 6, note: '每侧' },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -61,7 +61,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 1, reps: 8, note: '每侧' },
     { type: 'birdDog', name: '鸟狗式', sets: 1, reps: 6, note: '每侧' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 5 },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -72,7 +72,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 10, note: '每侧' },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 1, reps: 2 },
     { type: 'situps', name: '仰卧起坐', sets: 1, reps: 50 },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -82,7 +82,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 20, unit: '秒' },
     { type: 'birdDog', name: '鸟狗式', sets: 2, reps: 8, note: '每侧' },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
@@ -261,7 +261,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
     const mergeItems = (items: PlanItem[]) => {
       const merged: PlanItem[] = []
       items.forEach(item => {
-        const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name)
+        const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name && candidate.note === item.note)
         if (existing) {
           if (existing.reps === item.reps) existing.sets += item.sets
           else {
