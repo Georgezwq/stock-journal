@@ -223,7 +223,10 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   // 2026-12-21 起的周计划取消死虫式与鸟狗式；此前周（含本周）保留原计划。
   const selectedPlan = useMemo(() => {
     const plan = plans[level]
-    if (isoLocal(weekStart) < '2026-12-21') return plan
+    if (isoLocal(weekStart) < '2026-12-21') {
+      // 本周及以前：不含日常加量，百分比不受影响
+      return { ...plan, days: plan.days.map(day => ({ ...day, items: day.items.filter(item => !item.name.includes('日常加量')) })) }
+    }
     return { ...plan, days: plan.days.map(day => ({ ...day, items: day.items.filter(item => item.type !== 'deadBug' && item.type !== 'birdDog') })) }
   }, [level, weekStart])
   const dates = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return isoLocal(date) }), [weekStart])
