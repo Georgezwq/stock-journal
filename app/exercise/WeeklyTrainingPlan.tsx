@@ -19,6 +19,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -30,6 +31,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -41,6 +43,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -53,6 +56,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -65,6 +69,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -76,6 +81,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -86,6 +92,7 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
     { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
   ] },
 ]
 
@@ -262,7 +269,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
       items.forEach(item => {
         const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name && candidate.note === item.note)
         if (existing) {
-          if (existing.reps === item.reps) existing.sets += item.sets
+          if (existing.reps === item.reps || item.type === 'plank') existing.sets += item.sets
           else {
             const total = existing.sets * existing.reps + item.sets * item.reps
             existing.sets = 1
