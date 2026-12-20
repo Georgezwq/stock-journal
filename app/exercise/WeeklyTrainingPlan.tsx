@@ -105,18 +105,24 @@ const hardPlan: PlanDay[] = [
     { type: 'pushups', name: '俯卧撑', sets: 4, reps: 20 },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 4, reps: 12 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧' },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 4, reps: 10 },
     { type: 'oneArmDumbbellRow5', name: '单臂哑铃划船（5kg）', sets: 4, reps: 15, note: '每侧' },
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
     { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 3, reps: 12, note: '每侧' },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
     { type: 'lateralRaise10', name: '哑铃侧平举（双手各 10kg）', sets: 1, reps: 15 },
     { type: 'deadBug', name: '死虫式', sets: 3, reps: 15, note: '每侧' },
     { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 4, reps: 12 },
@@ -124,6 +130,8 @@ const hardPlan: PlanDay[] = [
     { type: 'seatedReverseFly5', name: '坐姿反向飞鸟（双手各 5kg）', sets: 3, reps: 15 },
     { type: 'plank', name: '平板支撑', sets: 3, reps: 60, unit: '秒' },
     { type: 'deadBug', name: '死虫式', sets: 3, reps: 15, note: '每侧' },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
@@ -131,17 +139,23 @@ const hardPlan: PlanDay[] = [
     { type: 'seatedKneeExtension', name: '坐姿伸膝', sets: 3, reps: 15, note: '每侧' },
     { type: 'birdDog', name: '鸟狗式', sets: 3, reps: 12, note: '每侧' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 3, reps: 5 },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 4, reps: 20 },
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 1, reps: 10 },
     { type: 'situps', name: '仰卧起坐', sets: 1, reps: 150 },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
     { type: 'plank', name: '平板支撑', sets: 3, reps: 60, unit: '秒' },
     { type: 'birdDog', name: '鸟狗式', sets: 3, reps: 12, note: '每侧' },
+    { type: 'pushups', name: '俯卧撑（日常加量）', sets: 5, reps: 20 },
+    { type: 'plank', name: '平板支撑（日常加量）', sets: 2, reps: 60, unit: '秒' },
   ] },
 ]
 
@@ -344,7 +358,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
           const target = item.sets * valuePerSet(item)
           const complete = done >= item.sets
           const key = `${dayIndex}:${item.type}`
-          return <div key={item.type} className="flex items-center gap-3 px-4 py-3">
+          return <div key={`${item.type}-${itemIndex}`} className="flex items-center gap-3 px-4 py-3">
             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${complete ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>{complete ? <Check className="h-5 w-5"/> : <Circle className="h-5 w-5"/>}</div>
             <div className="min-w-0 flex-1"><div className="font-medium text-gray-900">{item.name}</div><div className="mt-0.5 text-sm text-gray-500">{item.sets} × {item.reps}{item.unit ?? '次'}{item.note ? ` / ${item.note}` : ''} · {item.type === 'plank' ? `${Math.round(recorded * 60)}/${Math.round(target * 60)}秒` : `${Number(recorded.toFixed(1))}/${Number(target.toFixed(1))}次`} · 完整 {done}/{item.sets} 组</div></div>
             <button type="button" disabled={weekOffset !== 0 || complete || Boolean(busyKey)} onClick={() => completeSet(dayIndex, item)} className="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white disabled:bg-gray-200 disabled:text-gray-400">{busyKey === key ? <Loader2 className="h-4 w-4 animate-spin"/> : weekOffset !== 0 ? '仅查看' : complete ? '已完成' : '今天 +1组'}</button>
