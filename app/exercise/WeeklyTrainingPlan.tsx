@@ -353,7 +353,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
     current.calories += total * (caloriePerUnit[item.type] ?? 0.25)
     weeklyTotals.set(key, current)
   })
-  const weeklyCalories = Math.round([...weeklyTotals.values()].reduce((sum, item) => sum + item.calories, 0))
+  const weeklyCalories = Math.round(Array.from(weeklyTotals.values()).reduce((sum, item) => sum + item.calories, 0))
 
   return <div className="space-y-4">
     <section className={`rounded-2xl border p-4 shadow-sm transition-colors ${weekFinished ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100' : 'bg-white'}`}>
@@ -371,7 +371,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
 
     <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
       <div className="border-b bg-slate-50 px-4 py-3"><div className="font-bold">每周总质量</div><div className="mt-1 text-xs text-gray-500">估算总热量约 {weeklyCalories} 大卡/周（不含跑步机）</div></div>
-      <div className="divide-y">{[...weeklyTotals.values()].map(item => <div key={item.name} className="flex items-center justify-between px-4 py-2 text-sm"><span>{item.name}</span><span className="font-semibold">{Number(item.total.toFixed(1))} {item.unit} · 约{Math.round(item.calories)}大卡</span></div>)}</div>
+      <div className="divide-y">{Array.from(weeklyTotals.values()).map(item => <div key={item.name} className="flex items-center justify-between px-4 py-2 text-sm"><span>{item.name}</span><span className="font-semibold">{Number(item.total.toFixed(1))} {item.unit} · 约{Math.round(item.calories)}大卡</span></div>)}</div>
     </section>
 
     {level === 'marine' && <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
