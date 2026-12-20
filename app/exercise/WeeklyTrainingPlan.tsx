@@ -15,18 +15,21 @@ const simplePlan: PlanDay[] = [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 5 },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 2, reps: 8 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 1, reps: 10, note: '每侧' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
     { type: 'oneArmDumbbellRow5', name: '单臂哑铃划船（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 1, reps: 8, note: '每侧' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'lateralRaise10', name: '哑铃侧平举（双手各 10kg）', sets: 1, reps: 5 },
     { type: 'deadBug', name: '死虫式', sets: 2, reps: 6, note: '每侧' },
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 10 },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -34,6 +37,7 @@ const simplePlan: PlanDay[] = [
     { type: 'seatedReverseFly5', name: '坐姿反向飞鸟（双手各 5kg）', sets: 1, reps: 8 },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 15, unit: '秒' },
     { type: 'deadBug', name: '死虫式', sets: 1, reps: 6, note: '每侧' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -41,17 +45,20 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 1, reps: 8, note: '每侧' },
     { type: 'birdDog', name: '鸟狗式', sets: 1, reps: 6, note: '每侧' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 5 },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 10, note: '每侧' },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 1, reps: 2 },
     { type: 'situps', name: '仰卧起坐', sets: 1, reps: 50 },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 20, unit: '秒' },
     { type: 'birdDog', name: '鸟狗式', sets: 2, reps: 8, note: '每侧' },
+    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg，日常加量）', sets: 3, reps: 10, note: '每侧' },
   ] },
 ]
 
