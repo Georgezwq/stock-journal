@@ -430,7 +430,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const weekFinished = weekTarget > 0 && weekCompleted >= weekTarget
 
 
-  const caloriePerUnit: Record<string, number> = { pushups: 0.8, pullups: 1.5, plank: 5, situps: 0.5, dumbbellCurl10: 0.4, dumbbellCurl5: 0.25, hammerCurl5: 0.25, dumbbellFloorPress10: 0.6, oneArmDumbbellRow5: 0.4, oneArmDumbbellRow10: 0.6, lateralRaise10: 0.5, lateralRaise5: 0.3, seatedDumbbellPress5: 0.5, seatedReverseFly5: 0.3, dumbbellReverseFly10: 0.5, gluteBridge: 0.4, sideLegRaise: 0.25, seatedKneeExtension: 0.25, deadBug: 0.25, birdDog: 0.25, ammoCanLift10: 0.8, heavyBagPunch: 0.4, farmerCarry20: 10, suitcaseCarry10: 8 }
+  const caloriePerUnit: Record<string, number> = { pushups: 0.8, pullups: 1.5, plank: 5, situps: 0.5, dumbbellCurl10: 0.4, dumbbellCurl5: 0.25, hammerCurl5: 0.25, dumbbellFloorPress10: 0.6, oneArmDumbbellRow5: 0.4, oneArmDumbbellRow10: 0.6, lateralRaise10: 0.5, lateralRaise5: 0.3, seatedDumbbellPress5: 0.5, seatedReverseFly5: 0.3, dumbbellReverseFly10: 0.5, gluteBridge: 0.4, sideLegRaise: 0.25, seatedKneeExtension: 0.25, deadBug: 0.25, birdDog: 0.25, ammoCanLift10: 0.8, heavyBagPunch: 0.4, farmerCarry20: 10, suitcaseCarry10: 8, runWalk1km: 80 }
   const summaryItems = level === 'marine' ? marineTargets : selectedPlan.days.flatMap(day => day.items)
   const weeklyTotals = new Map<string, { name: string; unit: string; total: number; calories: number }>()
   summaryItems.forEach(item => {
