@@ -371,7 +371,6 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
         <button type="button" onClick={() => setWeekOffset(value => value + 1)} className="rounded-lg border p-2 text-slate-600" aria-label="下一周"><ChevronRight className="h-5 w-5"/></button>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${weekPercent}%` }}/></div>
-      <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs leading-5 text-amber-800">{level === 'marine' ? '陆战版不分训练日，只统计本周累计总量；哪天练、分几次练都可以。它是家庭器械适配版，不等同于真实部队考核。' : '日期只是建议分组，不是截止日；本周任意一天完成对应动作，都会自动计入整周计划。'}</div>
       <div className="mt-4 grid grid-cols-4 rounded-xl bg-slate-100 p-1">{(Object.keys(plans) as PlanLevel[]).map(key => <button type="button" key={key} onClick={() => setLevel(key)} className={`rounded-lg px-1 py-2 text-xs font-semibold transition sm:text-sm ${level === key ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>{plans[key].name}</button>)}</div>
       {weekOffset !== 0 && <button type="button" onClick={() => setWeekOffset(0)} className="mx-auto mt-3 flex items-center gap-1 text-xs font-medium text-emerald-700"><RotateCcw className="h-3.5 w-3.5"/>回到本周</button>}
     </section>
