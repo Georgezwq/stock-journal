@@ -17,6 +17,8 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 1, reps: 10, note: '每侧' },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -25,6 +27,8 @@ const simplePlan: PlanDay[] = [
     { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 1, reps: 8, note: '每侧' },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -33,6 +37,8 @@ const simplePlan: PlanDay[] = [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 10 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -42,6 +48,8 @@ const simplePlan: PlanDay[] = [
     { type: 'deadBug', name: '死虫式', sets: 1, reps: 6, note: '每侧' },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -51,6 +59,8 @@ const simplePlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 5 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -59,6 +69,8 @@ const simplePlan: PlanDay[] = [
     { type: 'situps', name: '仰卧起坐', sets: 1, reps: 50 },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -66,6 +78,8 @@ const simplePlan: PlanDay[] = [
     { type: 'birdDog', name: '鸟狗式', sets: 2, reps: 8, note: '每侧' },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧', since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
+    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
+    { type: 'pullups', name: '引体向上', sets: 2, reps: 5, since: '2026-12-21' },
   ] },
 ]
 
