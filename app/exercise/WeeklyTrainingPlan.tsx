@@ -261,9 +261,12 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
     const mergeItems = (items: PlanItem[]) => {
       const merged: PlanItem[] = []
       items.forEach(item => {
-        const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name && candidate.reps === item.reps && candidate.note === item.note)
-        if (existing) existing.sets += item.sets
-        else merged.push({ ...item })
+        const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name)
+        if (existing) {
+          const total = existing.sets * existing.reps + item.sets * item.reps
+          existing.sets = 1
+          existing.reps = total
+        } else merged.push({ ...item })
       })
       return merged
     }
