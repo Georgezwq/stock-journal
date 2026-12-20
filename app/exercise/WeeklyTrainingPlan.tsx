@@ -200,20 +200,25 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const [busyKey, setBusyKey] = useState('')
   const [optimisticAdds, setOptimisticAdds] = useState<Record<string, number>>({})
   const [expandedDays, setExpandedDays] = useState<Set<number>>(() => new Set([0, 1, 2, 3, 4, 5, 6]))
-  const selectedPlan = plans[level]
   const today = isoLocal(new Date())
   const weekStart = useMemo(() => {
     const date = mondayOf(new Date())
     date.setDate(date.getDate() + weekOffset * 7)
     return date
   }, [weekOffset])
+  // 2026-12-21 起的周计划取消死虫式与鸟狗式；此前周（含本周）保留原计划。
+  const selectedPlan = useMemo(() => {
+    const plan = plans[level]
+    if (isoLocal(weekStart) < '2026-12-21') return plan
+    return { ...plan, days: plan.days.map(day => ({ ...day, items: day.items.filter(item => item.type !== 'deadBug' && item.type !== 'birdDog') })) }
+  }, [level, weekStart])
   const dates = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return isoLocal(date) }), [weekStart])
 
   function weekRecorded(type: string) {
     const saved = records
       .filter(record => record.date.slice(0, 10) >= dates[0] && record.date.slice(0, 10) <= dates[6])
       .flatMap(record => record.sets)
-      .filter(set => set.exerciseType === type || (type === 'pullups' && set.exerciseType === 'pullupsOverhand'))
+      .filter(set => set.exerciseType === type)
       .reduce((sum, set) => sum + (set.value ?? set.count), 0)
     return saved + (optimisticAdds[type] ?? 0)
   }
@@ -229,7 +234,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
         return recordDate >= '2026-12-07' && recordDate < weekStartDate
       })
       .flatMap(record => record.sets)
-      .filter(set => set.exerciseType === item.type || (item.type === 'pullups' && set.exerciseType === 'pullupsOverhand'))
+      .filter(set => set.exerciseType === item.type)
       .reduce((sum, set) => sum + (set.value ?? set.count), 0)
     const previousDebt = Math.max(0, baseTarget * elapsedWeeks - recordedBeforeWeek)
     return baseTarget + previousDebt
