@@ -319,6 +319,21 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const weekPercent = weekTarget ? Math.round(weekEquivalent / weekTarget * 100) : 0
   const weekFinished = weekTarget > 0 && weekCompleted >= weekTarget
 
+
+  const caloriePerUnit: Record<string, number> = { pushups: 0.45, pullups: 1, plank: 3, situps: 0.3, dumbbellCurl10: 0.25, dumbbellCurl5: 0.15, hammerCurl5: 0.15, dumbbellFloorPress10: 0.4, oneArmDumbbellRow5: 0.25, oneArmDumbbellRow10: 0.4, lateralRaise10: 0.3, lateralRaise5: 0.2, seatedDumbbellPress5: 0.3, seatedReverseFly5: 0.2, dumbbellReverseFly10: 0.3, gluteBridge: 0.25, sideLegRaise: 0.15, seatedKneeExtension: 0.15, deadBug: 0.15, birdDog: 0.15, ammoCanLift10: 0.5, heavyBagPunch: 0.25, farmerCarry20: 8, suitcaseCarry10: 6 }
+  const summaryItems = level === 'marine' ? marineTargets : selectedPlan.days.flatMap(day => day.items)
+  const weeklyTotals = new Map<string, { name: string; unit: string; total: number; calories: number }>()
+  summaryItems.forEach(item => {
+    const total = item.sets * valuePerSet(item)
+    const unit = item.type === 'plank' || item.type === 'farmerCarry20' || item.type === 'suitcaseCarry10' ? '分钟' : (item.unit ?? '次')
+    const key = item.name
+    const current = weeklyTotals.get(key) ?? { name: item.name, unit, total: 0, calories: 0 }
+    current.total += total
+    current.calories += total * (caloriePerUnit[item.type] ?? 0.25)
+    weeklyTotals.set(key, current)
+  })
+  const weeklyCalories = Math.round([...weeklyTotals.values()].reduce((sum, item) => sum + item.calories, 0))
+
   return <div className="space-y-4">
     <section className={`rounded-2xl border p-4 shadow-sm transition-colors ${weekFinished ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100' : 'bg-white'}`}>
       <div className="flex items-center justify-between gap-2">
@@ -330,6 +345,12 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
       <div className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs leading-5 text-amber-800">{level === 'marine' ? '陆战版不分训练日，只统计本周累计总量；哪天练、分几次练都可以。它是家庭器械适配版，不等同于真实部队考核。' : '日期只是建议分组，不是截止日；本周任意一天完成对应动作，都会自动计入整周计划。'}</div>
       <div className="mt-4 grid grid-cols-4 rounded-xl bg-slate-100 p-1">{(Object.keys(plans) as PlanLevel[]).map(key => <button type="button" key={key} onClick={() => setLevel(key)} className={`rounded-lg px-1 py-2 text-xs font-semibold transition sm:text-sm ${level === key ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>{plans[key].name}</button>)}</div>
       {weekOffset !== 0 && <button type="button" onClick={() => setWeekOffset(0)} className="mx-auto mt-3 flex items-center gap-1 text-xs font-medium text-emerald-700"><RotateCcw className="h-3.5 w-3.5"/>回到本周</button>}
+    </section>
+
+
+    <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
+      <div className="border-b bg-slate-50 px-4 py-3"><div className="font-bold">每周总质量</div><div className="mt-1 text-xs text-gray-500">估算总热量约 {weeklyCalories} 大卡/周（不含跑步机）</div></div>
+      <div className="divide-y">{[...weeklyTotals.values()].map(item => <div key={item.name} className="flex items-center justify-between px-4 py-2 text-sm"><span>{item.name}</span><span className="font-semibold">{Number(item.total.toFixed(1))} {item.unit} · 约{Math.round(item.calories)}大卡</span></div>)}</div>
     </section>
 
     {level === 'marine' && <section className="overflow-hidden rounded-2xl border bg-white shadow-sm">
