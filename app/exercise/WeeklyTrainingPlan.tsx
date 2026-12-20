@@ -258,11 +258,19 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   // 2026-12-21 起的周计划取消死虫式与鸟狗式；此前周（含本周）保留原计划。
   const selectedPlan = useMemo(() => {
     const plan = plans[level]
-    if (isoLocal(weekStart) < '2026-12-21') {
-      // 本周及以前：不含日常加量，百分比不受影响
-      return { ...plan, days: plan.days.map(day => ({ ...day, items: day.items.filter(item => !item.since || isoLocal(weekStart) >= item.since) })) }
+    const mergeItems = (items: PlanItem[]) => {
+      const merged: PlanItem[] = []
+      items.forEach(item => {
+        const existing = merged.find(candidate => candidate.type === item.type && candidate.name === item.name && candidate.reps === item.reps && candidate.note === item.note)
+        if (existing) existing.sets += item.sets
+        else merged.push({ ...item })
+      })
+      return merged
     }
-    return { ...plan, days: plan.days.map(day => ({ ...day, items: day.items.filter(item => item.type !== 'deadBug' && item.type !== 'birdDog') })) }
+    if (isoLocal(weekStart) < '2026-12-21') {
+      return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => !item.since || isoLocal(weekStart) >= item.since)) })) }
+    }
+    return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => item.type !== 'deadBug' && item.type !== 'birdDog')) })) }
   }, [level, weekStart])
   const dates = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return isoLocal(date) }), [weekStart])
 
