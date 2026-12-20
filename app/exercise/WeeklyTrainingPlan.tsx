@@ -14,7 +14,6 @@ const simplePlan: PlanDay[] = [
   { title: '周一', focus: '胸肌 + 二头肌', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 5 },
     { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 2, reps: 8 },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 1, reps: 10, note: '每侧' },
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, since: '2026-12-21' },
     { type: 'pushups', name: '俯卧撑', sets: 6, reps: 25, since: '2026-12-21' },
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 1, reps: 10, since: '2026-12-21' },
