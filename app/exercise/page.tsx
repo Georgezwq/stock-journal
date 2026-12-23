@@ -19,6 +19,7 @@ type ExerciseOption = { type: ExerciseType; icon: string; name: string; unit: st
 
 const options: ExerciseOption[] = [
   { type: 'pushups', icon: '💪', name: '俯卧撑', unit: '个', hint: '约 0.35 kcal/个' },
+  { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'heavyBagPunch', icon: '🥊', name: '重拳击打沙袋', unit: '拳', hint: '约 0.15 kcal/拳，每次明显发力击中沙袋记 1 拳' },
   { type: 'ammoCanLift10', icon: '📦', name: '弹药箱推举（10kg替代）', unit: '次', hint: '从胸前推至头顶锁定，再降回胸前记 1 次；不是静止举着' },
   { type: 'farmerCarry20', icon: '🧳', name: '农夫行走（双手各10kg）', unit: '分钟', hint: '约 6 kcal/分钟，双手各提 10kg 自然行走' },
@@ -47,7 +48,6 @@ const options: ExerciseOption[] = [
   { type: 'sideLegRaise', icon: '🦵', name: '侧卧抬腿', unit: '次', hint: '约 0.18 kcal/次，单侧完成一次记 1 次' },
   { type: 'seatedKneeExtension', icon: '🦵', name: '坐姿伸膝', unit: '次', hint: '约 0.16 kcal/次，单腿完成一次记 1 次' },
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
-  { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'run1k', icon: '🚶', name: '1 公里跑/走', unit: '次', hint: '完成 1 公里即可，不记录用时；热量≈体重×1' },
   { type: 'runCustom', icon: '🚶', name: '自定义公里跑/走', unit: '公里', hint: '输入实际公里数，可带小数；热量≈体重×公里数' },
   { type: 'situps', icon: '🧘', name: '仰卧起坐', unit: '个', hint: '约 0.3 kcal/个' },
