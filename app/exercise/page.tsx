@@ -19,8 +19,6 @@ type ExerciseOption = { type: ExerciseType; icon: string; name: string; unit: st
 
 const options: ExerciseOption[] = [
   { type: 'pushups', icon: '💪', name: '俯卧撑', unit: '个', hint: '约 0.35 kcal/个' },
-  { type: 'underLegClap', icon: '👏', name: '普通胯下击掌', unit: '次', hint: '约 0.18 kcal/次，每抬一条腿并在腿下击掌记 1 次' },
-  { type: 'highKneeUnderLegClap', icon: '🔥', name: '高抬腿胯下击掌', unit: '次', hint: '约 0.25 kcal/次，高抬腿并在腿下击掌记 1 次' },
   { type: 'heavyBagPunch', icon: '🥊', name: '重拳击打沙袋', unit: '拳', hint: '约 0.15 kcal/拳，每次明显发力击中沙袋记 1 拳' },
   { type: 'ammoCanLift10', icon: '📦', name: '弹药箱推举（10kg替代）', unit: '次', hint: '从胸前推至头顶锁定，再降回胸前记 1 次；不是静止举着' },
   { type: 'farmerCarry20', icon: '🧳', name: '农夫行走（双手各10kg）', unit: '分钟', hint: '约 6 kcal/分钟，双手各提 10kg 自然行走' },
@@ -57,6 +55,8 @@ const options: ExerciseOption[] = [
   { type: 'pullupsOverhand', icon: '🏋️', name: '引体向上（正手）', unit: '个', hint: '约 1 kcal/个' },
   { type: 'burpees', icon: '🔥', name: '波比跳', unit: '个', hint: '约 0.8 kcal/个' },
   { type: 'jumpingjacks', icon: '⭐', name: '开合跳', unit: '个', hint: '约 0.2 kcal/个' },
+  { type: 'underLegClap', icon: '👏', name: '普通胯下击掌', unit: '次', hint: '约 0.18 kcal/次，每抬一条腿并在腿下击掌记 1 次' },
+  { type: 'highKneeUnderLegClap', icon: '🔥', name: '高抬腿胯下击掌', unit: '次', hint: '约 0.25 kcal/次，高抬腿并在腿下击掌记 1 次' },
 ]
 
 // USMC PFT 进度条（男性 36–40 岁组，2026-12-15 底数）
