@@ -45,11 +45,9 @@ const options: ExerciseOption[] = [
   { type: 'lateralRaise10', icon: '↔️', name: '哑铃侧平举（双手各10kg）', unit: '次', hint: '约 0.3 kcal/次' },
   { type: 'seatedReverseFly5', icon: '🦅', name: '坐姿反向飞鸟（双手各5kg）', unit: '次', hint: '约 0.22 kcal/次' },
   { type: 'seatedReverseFly10', icon: '🦅', name: '坐姿反向飞鸟（双手各10kg）', unit: '次', hint: '约 0.33 kcal/次' },
-  { type: 'deadBug', icon: '🐞', name: '死虫式', unit: '次', hint: '约 0.18 kcal/次，左右各完成一次记 1 次' },
   { type: 'gluteBridge', icon: '🌉', name: '臀桥', unit: '次', hint: '约 0.25 kcal/次' },
   { type: 'sideLegRaise', icon: '🦵', name: '侧卧抬腿', unit: '次', hint: '约 0.18 kcal/次，单侧完成一次记 1 次' },
   { type: 'seatedKneeExtension', icon: '🦵', name: '坐姿伸膝', unit: '次', hint: '约 0.16 kcal/次，单腿完成一次记 1 次' },
-  { type: 'birdDog', icon: '🐕', name: '鸟狗式', unit: '次', hint: '约 0.18 kcal/次，左右各完成一次记 1 次' },
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
   { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'run1k', icon: '🚶', name: '1 公里跑/走', unit: '次', hint: '完成 1 公里即可，不记录用时；热量≈体重×1' },
@@ -80,12 +78,14 @@ const plankScore = (seconds: number) => pftScore(seconds, [[70, 40], [122, 60], 
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const isDurationType = (type: ExerciseType) => type === 'plank' || type === 'farmerCarry20' || type === 'suitcaseCarry10'
 const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run2k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
-// 历史兼容：2/3/5/10公里档位已下线，仅用于显示旧记录名称，不出现在选择列表
+// 历史兼容：2/3/5/10公里档位、死虫式、鸟狗式已下线，仅用于显示旧记录名称，不出现在选择列表
 const legacyOptions: ExerciseOption[] = [
   { type: 'run2k', icon: '🚶', name: '2 公里跑/走', unit: '次', hint: '历史记录' },
   { type: 'run3k', icon: '🚶', name: '3 公里跑/走', unit: '次', hint: '历史记录' },
   { type: 'run5k', icon: '🚶', name: '5 公里跑/走', unit: '次', hint: '历史记录' },
   { type: 'run10k', icon: '🚶', name: '10 公里跑/走', unit: '次', hint: '历史记录' },
+  { type: 'deadBug', icon: '🐞', name: '死虫式', unit: '次', hint: '约 0.18 kcal/次，左右各完成一次记 1 次' },
+  { type: 'birdDog', icon: '🐕', name: '鸟狗式', unit: '次', hint: '约 0.18 kcal/次，左右各完成一次记 1 次' },
 ]
 const optionFor = (type: ExerciseType) => options.find(item => item.type === type) ?? legacyOptions.find(item => item.type === type) ?? options[0]
 const shownValue = (set: ExerciseSet) => set.value ?? set.count
@@ -255,7 +255,7 @@ export default function ExercisePage() {
   }
 
   function renderRecord(record: Exercise) {
-    const groups = options.map(option => ({ option, sets: record.sets.filter(set => (set.exerciseType || 'pushups') === option.type) })).filter(group => group.sets.length)
+    const groups = [...options, ...legacyOptions].map(option => ({ option, sets: record.sets.filter(set => (set.exerciseType || 'pushups') === option.type) })).filter(group => group.sets.length)
     const dailyCalories = record.sets.reduce((sum, set) => sum + caloriesFor(set), 0)
     const isCollapsed = collapsedRecords.has(record.id)
     return <div key={record.id} className="border-b last:border-0">
