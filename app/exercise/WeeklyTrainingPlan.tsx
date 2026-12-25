@@ -323,7 +323,12 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const [level, setLevel] = useState<PlanLevel>('simple')
   const [busyKey, setBusyKey] = useState('')
   const [optimisticAdds, setOptimisticAdds] = useState<Record<string, number>>({})
-  const [expandedDays, setExpandedDays] = useState<Set<number>>(() => new Set([0, 1, 2, 3, 4, 5, 6]))
+  const [expandedDaysByLevel, setExpandedDaysByLevel] = useState<Record<PlanLevel, Set<number>>>(() => ({
+    simple: new Set([0, 1, 2, 3, 4, 5, 6]),
+    advanced: new Set([0, 1, 2, 3, 4, 5, 6]),
+    hard: new Set([0, 1, 2, 3, 4, 5, 6]),
+    marine: new Set([0, 1, 2, 3, 4, 5, 6]),
+  }))
   const today = isoLocal(new Date())
   const weekStart = useMemo(() => {
     const date = mondayOf(new Date())
@@ -413,10 +418,10 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   }
 
   function toggleDay(dayIndex: number) {
-    setExpandedDays(current => {
-      const next = new Set(current)
-      next.has(dayIndex) ? next.delete(dayIndex) : next.add(dayIndex)
-      return next
+    setExpandedDaysByLevel(current => {
+      const nextDays = new Set(current[level])
+      nextDays.has(dayIndex) ? nextDays.delete(dayIndex) : nextDays.add(dayIndex)
+      return { ...current, [level]: nextDays }
     })
   }
 
@@ -490,7 +495,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
       const date = dates[dayIndex]
       const isToday = date === today
       const finished = day.items.length > 0 && day.items.every((item, itemIndex) => completedSets(dayIndex, itemIndex, item) >= item.sets)
-      const isExpanded = expandedDays.has(dayIndex)
+      const isExpanded = expandedDaysByLevel[level].has(dayIndex)
       const dayCompleted = day.items.reduce((sum, item, itemIndex) => sum + completedSets(dayIndex, itemIndex, item), 0)
       const dayTarget = day.items.reduce((sum, item) => sum + item.sets, 0)
       return <section key={day.title} className={`overflow-hidden rounded-2xl border shadow-sm transition-colors ${finished ? 'border-emerald-400 bg-emerald-50/40' : 'bg-white'} ${isToday ? 'ring-2 ring-emerald-100' : ''}`}>
