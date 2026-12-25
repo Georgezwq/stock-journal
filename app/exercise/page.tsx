@@ -19,6 +19,8 @@ type ExerciseOption = { type: ExerciseType; icon: string; name: string; unit: st
 
 const options: ExerciseOption[] = [
   { type: 'pushups', icon: '💪', name: '俯卧撑', unit: '个', hint: '约 0.35 kcal/个' },
+  { type: 'pullupsOverhand', icon: '🏋️', name: '引体向上（正手）', unit: '个', hint: '约 1 kcal/个' },
+  { type: 'pullups', icon: '🏋️', name: '引体向上（反手）', unit: '个', hint: '约 1 kcal/个' },
   { type: 'plank', icon: '⏱️', name: '平板支撑', unit: '时长', hint: '约 4 kcal/分钟（70kg）' },
   { type: 'heavyBagPunch', icon: '🥊', name: '重拳击打沙袋', unit: '拳', hint: '约 0.15 kcal/拳，每次明显发力击中沙袋记 1 拳' },
   { type: 'ammoCanLift10', icon: '📦', name: '弹药箱推举（10kg替代）', unit: '次', hint: '从胸前推至头顶锁定，再降回胸前记 1 次；不是静止举着' },
@@ -52,8 +54,6 @@ const options: ExerciseOption[] = [
   { type: 'runWalk1km', icon: '🏃', name: '1公里跑（8分钟内）', unit: '次', hint: '完成1公里且8分钟内记1次；热量约80大卡' },
   { type: 'runCustom', icon: '🚶', name: '自定义公里跑/走', unit: '公里', hint: '输入实际公里数，可带小数；热量≈体重×公里数' },
   { type: 'situps', icon: '🧘', name: '仰卧起坐', unit: '个', hint: '约 0.3 kcal/个' },
-  { type: 'pullups', icon: '🏋️', name: '引体向上（反手）', unit: '个', hint: '约 1 kcal/个' },
-  { type: 'pullupsOverhand', icon: '🏋️', name: '引体向上（正手）', unit: '个', hint: '约 1 kcal/个' },
   { type: 'burpees', icon: '🔥', name: '波比跳', unit: '个', hint: '约 0.8 kcal/个' },
   { type: 'jumpingjacks', icon: '⭐', name: '开合跳', unit: '个', hint: '约 0.2 kcal/个' },
   { type: 'underLegClap', icon: '👏', name: '普通胯下击掌', unit: '次', hint: '约 0.18 kcal/次，每抬一条腿并在腿下击掌记 1 次' },
