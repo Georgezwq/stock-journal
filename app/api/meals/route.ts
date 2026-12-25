@@ -20,7 +20,8 @@ export async function GET(request: NextRequest) {
       updatedAt: true,
     },
     orderBy: { eatenAt: 'desc' },
-    take: 60,
+    // ~20 entries/day, so 1000 covers roughly 50 days of history.
+    take: 1000,
   })
   return NextResponse.json(meals)
 }
