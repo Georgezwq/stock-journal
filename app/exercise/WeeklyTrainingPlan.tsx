@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Circle, Loader2, RotateCcw } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { newClientRequestId, reliableJsonPost } from '@/lib/reliable-fetch'
@@ -448,6 +448,28 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
     weeklyTotals.set(key, current)
   })
   const weeklyCalories = Math.round(Array.from(weeklyTotals.values()).reduce((sum, item) => sum + item.calories, 0))
+
+  // 某天全部做完后自动折叠该卡片；手动重新展开后不反复折叠。
+  const finishedDayIndexes = level === 'marine' ? [] : selectedPlan.days
+    .map((day, dayIndex) => day.items.length > 0 && day.items.every((item, itemIndex) => completedSets(dayIndex, itemIndex, item) >= item.sets) ? dayIndex : -1)
+    .filter(dayIndex => dayIndex >= 0)
+  const autoCollapsedRef = useRef<Set<string>>(new Set())
+  const finishedKey = finishedDayIndexes.join(',')
+  useEffect(() => {
+    const finished = finishedKey ? finishedKey.split(',').map(Number) : []
+    selectedPlan.days.forEach((_, dayIndex) => {
+      if (!finished.includes(dayIndex)) autoCollapsedRef.current.delete(`${level}:${dates[0]}:${dayIndex}`)
+    })
+    const toCollapse = finished.filter(dayIndex => !autoCollapsedRef.current.has(`${level}:${dates[0]}:${dayIndex}`))
+    if (toCollapse.length === 0) return
+    toCollapse.forEach(dayIndex => autoCollapsedRef.current.add(`${level}:${dates[0]}:${dayIndex}`))
+    setExpandedDaysByLevel(current => {
+      const nextDays = new Set(current[level])
+      toCollapse.forEach(dayIndex => nextDays.delete(dayIndex))
+      return { ...current, [level]: nextDays }
+    })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, dates[0], finishedKey])
 
   return <div className="space-y-4">
     <section className={`rounded-2xl border p-4 shadow-sm transition-colors ${weekFinished ? 'border-emerald-400 bg-emerald-50 ring-2 ring-emerald-100' : 'bg-white'}`}>
