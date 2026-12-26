@@ -52,6 +52,15 @@ function formatDateTime(value: string) {
   }).format(new Date(value))
 }
 
+function parseMeasurements(notes?: string | null) {
+  if (!notes) return {}
+  const pick = (label: string) => {
+    const match = notes.match(new RegExp(`${label}\\s*([0-9]+(?:\\.[0-9]+)?)\\s*cm`))
+    return match ? Number(match[1]) : undefined
+  }
+  return { chest: pick('胸围'), waist: pick('腰围'), hip: pick('臀围') }
+}
+
 function optionalNumber(value: string) {
   if (!value.trim()) return undefined
   const number = Number(value)
@@ -60,7 +69,7 @@ function optionalNumber(value: string) {
 
 export default function HealthPage() {
   const { profiles, profileId, setProfileId, profileLoading, profileError, reloadProfiles } = useHealthProfile()
-  const [recordType, setRecordType] = useState<'weight' | 'bloodPressure'>('weight')
+  const [recordType, setRecordType] = useState<'weight' | 'bloodPressure' | 'measurements'>('weight')
   const [records, setRecords] = useState<HealthRecord[]>([])
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -69,6 +78,9 @@ export default function HealthPage() {
   const [systolic, setSystolic] = useState('')
   const [diastolic, setDiastolic] = useState('')
   const [pulse, setPulse] = useState('')
+  const [chest, setChest] = useState('')
+  const [waist, setWaist] = useState('')
+  const [hip, setHip] = useState('')
   const [notes, setNotes] = useState('')
   const [showOlderRecords, setShowOlderRecords] = useState(false)
   const [trendRange, setTrendRange] = useState<'30' | '90' | 'all'>('all')
@@ -108,6 +120,7 @@ export default function HealthPage() {
       .sort((a, b) => new Date(a.measuredAt).getTime() - new Date(b.measuredAt).getTime())
       .map((record) => ({
         ...record,
+        ...parseMeasurements(record.notes),
         label: formatDateTime(record.measuredAt),
       }))
   }, [records, trendRange])
@@ -119,6 +132,9 @@ export default function HealthPage() {
     (record) => record.systolic != null && record.diastolic != null
   )
   const latestPulse = sortedRecords.find((record) => record.pulse != null)
+  const latestMeasurements = sortedRecords
+    .map((record) => ({ record, ...parseMeasurements(record.notes) }))
+    .find((item) => item.chest != null || item.waist != null || item.hip != null)
 
   const weightChange = useMemo(() => {
     const weightRecords = sortedRecords.filter((record) => record.weight != null)
@@ -142,6 +158,17 @@ export default function HealthPage() {
       toast.error('血压需要同时填写收缩压和舒张压')
       return
     }
+    const nextChest = optionalNumber(chest)
+    const nextWaist = optionalNumber(waist)
+    const nextHip = optionalNumber(hip)
+    if (recordType === 'measurements' && nextChest === undefined && nextWaist === undefined && nextHip === undefined) {
+      toast.error('请至少填写一项围度')
+      return
+    }
+    const measurementText = recordType === 'measurements'
+      ? [nextChest !== undefined ? `胸围${nextChest}cm` : '', nextWaist !== undefined ? `腰围${nextWaist}cm` : '', nextHip !== undefined ? `臀围${nextHip}cm` : ''].filter(Boolean).join(' ')
+      : ''
+    const submitNotes = [measurementText, notes.trim()].filter(Boolean).join('；')
 
     setSaving(true)
     try {
@@ -155,7 +182,7 @@ export default function HealthPage() {
           systolic: recordType === 'bloodPressure' ? nextSystolic : undefined,
           diastolic: recordType === 'bloodPressure' ? nextDiastolic : undefined,
           pulse: recordType === 'bloodPressure' ? nextPulse : undefined,
-          notes,
+          notes: submitNotes,
         }),
       })
       const data = await response.json()
@@ -165,9 +192,12 @@ export default function HealthPage() {
       setSystolic('')
       setDiastolic('')
       setPulse('')
+      setChest('')
+      setWaist('')
+      setHip('')
       setNotes('')
       setMeasuredAt(localDateTime())
-      toast.success(recordType === 'weight' ? '体重已同步到云端' : '血压已同步到云端')
+      toast.success(recordType === 'weight' ? '体重已同步到云端' : recordType === 'bloodPressure' ? '血压已同步到云端' : '三围已同步到云端')
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '保存失败')
     } finally {
@@ -195,7 +225,7 @@ export default function HealthPage() {
             <HeartPulse className="w-7 h-7 text-rose-500" />
             健康记录
           </h1>
-          <p className="text-sm text-gray-500 mt-1">记录体重、血压和心率，先从简单好用的版本开始。</p>
+          <p className="text-sm text-gray-500 mt-1">记录体重、血压、心率和胸围腰围臀围，先从简单好用的版本开始。</p>
         </div>
         {profileId && <ProfileSelect profiles={profiles} value={profileId} onChange={setProfileId}/>} 
       </div>
@@ -226,7 +256,7 @@ export default function HealthPage() {
         </Link>
       </section>
 
-      <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <SummaryCard
           icon={<Scale className="w-5 h-5 text-blue-600" />}
           label="最近体重"
@@ -240,6 +270,12 @@ export default function HealthPage() {
           detail={latestBloodPressure ? 'mmHg' : '等待第一次记录'}
         />
         <SummaryCard
+          icon={<Activity className="w-5 h-5 text-emerald-600" />}
+          label="最近三围"
+          value={latestMeasurements?.waist != null ? `腰围 ${latestMeasurements.waist} cm` : '暂无'}
+          detail={latestMeasurements ? `胸围 ${latestMeasurements.chest ?? '—'} · 臀围 ${latestMeasurements.hip ?? '—'} cm` : '等待第一次记录'}
+        />
+        <SummaryCard
           icon={<HeartPulse className="w-5 h-5 text-violet-600" />}
           label="最近心率"
           value={latestPulse?.pulse != null ? `${latestPulse.pulse} 次/分` : '暂无'}
@@ -251,10 +287,10 @@ export default function HealthPage() {
         <form onSubmit={handleSubmit} className="bg-white rounded-xl border border-gray-200 p-5 space-y-4 h-fit">
           <div>
             <h2 className="font-semibold text-gray-900">新增记录</h2>
-            <p className="text-xs text-gray-400 mt-1">体重和血压分别记录，互不影响。</p>
+            <p className="text-xs text-gray-400 mt-1">体重、血压和三围分别记录，互不影响。</p>
           </div>
 
-          <div className="grid grid-cols-2 rounded-lg bg-gray-100 p-1">
+          <div className="grid grid-cols-3 rounded-lg bg-gray-100 p-1">
             <button
               type="button"
               onClick={() => setRecordType('weight')}
@@ -269,6 +305,13 @@ export default function HealthPage() {
             >
               记录血压
             </button>
+            <button
+              type="button"
+              onClick={() => setRecordType('measurements')}
+              className={`rounded-md px-3 py-2 text-sm font-medium transition-colors ${recordType === 'measurements' ? 'bg-white text-emerald-700 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            >
+              记录三围
+            </button>
           </div>
 
           <label className="block">
@@ -282,7 +325,22 @@ export default function HealthPage() {
             />
           </label>
 
-          {recordType === 'weight' ? (
+          {recordType === 'measurements' ? (
+            <div className="grid grid-cols-3 gap-3">
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700">胸围（cm）</span>
+                <input type="number" min="40" max="200" step="0.1" inputMode="decimal" placeholder="106" value={chest} onChange={(event) => setChest(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              </label>
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700">腰围（cm）</span>
+                <input type="number" min="40" max="200" step="0.1" inputMode="decimal" placeholder="97" value={waist} onChange={(event) => setWaist(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              </label>
+              <label className="block">
+                <span className="text-sm font-medium text-gray-700">臀围（cm）</span>
+                <input type="number" min="40" max="200" step="0.1" inputMode="decimal" placeholder="98" value={hip} onChange={(event) => setHip(event.target.value)} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-base focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-100" />
+              </label>
+            </div>
+          ) : recordType === 'weight' ? (
             <label className="block">
               <span className="text-sm font-medium text-gray-700">体重（kg）</span>
               <input
@@ -328,7 +386,7 @@ export default function HealthPage() {
           </label>
 
           <button type="submit" disabled={saving || !profileId} className="w-full rounded-lg bg-blue-600 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors disabled:cursor-not-allowed disabled:bg-gray-300">
-            {saving ? '正在同步…' : recordType === 'weight' ? '保存体重' : '保存血压'}
+            {saving ? '正在同步…' : recordType === 'weight' ? '保存体重' : recordType === 'bloodPressure' ? '保存血压' : '保存三围'}
           </button>
         </form>
 
@@ -358,6 +416,21 @@ export default function HealthPage() {
                 <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} width={42} />
                 <Tooltip />
                 <Line type="monotone" dataKey="weight" name="体重 kg" stroke="#2563eb" strokeWidth={2.5} connectNulls dot={{ r: 3 }} />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartCard>
+
+          <ChartCard title={`三围趋势（${trendRangeLabel}）`} empty={!chartData.some((item) => item.chest != null || item.waist != null || item.hip != null)}>
+            <ResponsiveContainer width="100%" height={260}>
+              <LineChart data={chartData} margin={{ top: 10, right: 18, left: 4, bottom: 8 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#e5e7eb" />
+                <XAxis dataKey="label" tick={{ fontSize: 11 }} minTickGap={24} />
+                <YAxis domain={['auto', 'auto']} tick={{ fontSize: 11 }} width={42} />
+                <Tooltip />
+                <Legend />
+                <Line type="monotone" dataKey="chest" name="胸围 cm" stroke="#2563eb" strokeWidth={2} connectNulls />
+                <Line type="monotone" dataKey="waist" name="腰围 cm" stroke="#059669" strokeWidth={2.5} connectNulls />
+                <Line type="monotone" dataKey="hip" name="臀围 cm" stroke="#9333ea" strokeWidth={2} connectNulls />
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -456,18 +529,20 @@ function OlderRecordsToggle({ count, open, onToggle }: { count: number; open: bo
 
 function MobileHistoryRecord({ record, onDelete }: { record: HealthRecord; onDelete: (id: string) => void }) {
   const isWeight = record.weight != null
+  const measurements = parseMeasurements(record.notes)
+  const isMeasurements = !isWeight && record.systolic == null && (measurements.chest != null || measurements.waist != null || measurements.hip != null)
   return (
     <article className="px-4 py-4">
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isWeight ? 'bg-blue-50 text-blue-700' : 'bg-rose-50 text-rose-700'}`}>
-              {isWeight ? '体重' : '血压'}
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isWeight ? 'bg-blue-50 text-blue-700' : isMeasurements ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}`}>
+              {isWeight ? '体重' : isMeasurements ? '三围' : '血压'}
             </span>
             <time className="text-xs text-gray-400">{formatDateTime(record.measuredAt)}</time>
           </div>
           <div className="mt-2 text-xl font-semibold text-gray-900">
-            {isWeight ? `${record.weight!.toFixed(2)} kg` : `${record.systolic}/${record.diastolic} mmHg`}
+            {isWeight ? `${record.weight!.toFixed(2)} kg` : isMeasurements ? `胸${measurements.chest ?? '—'} 腰${measurements.waist ?? '—'} 臀${measurements.hip ?? '—'} cm` : `${record.systolic}/${record.diastolic} mmHg`}
           </div>
           {record.pulse != null && <div className="mt-1 text-sm text-gray-500">心率 {record.pulse} 次/分</div>}
           {record.notes && <p className="mt-2 whitespace-pre-wrap break-words text-sm text-gray-600">{record.notes}</p>}

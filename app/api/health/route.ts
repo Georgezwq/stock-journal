@@ -34,7 +34,8 @@ export async function POST(request: NextRequest) {
   if (Number.isNaN(measuredAt.getTime())) {
     return NextResponse.json({ error: '测量时间无效' }, { status: 400 })
   }
-  if (weight === null && systolic === null && diastolic === null && pulse === null) {
+  const hasNotes = typeof body.notes === 'string' && body.notes.trim().length > 0
+  if (weight === null && systolic === null && diastolic === null && pulse === null && !hasNotes) {
     return NextResponse.json({ error: '请至少填写一项健康数据' }, { status: 400 })
   }
   if ((systolic === null) !== (diastolic === null)) {
