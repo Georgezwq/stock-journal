@@ -11,7 +11,7 @@ import { useHealthProfile } from '@/hooks/useHealthProfile'
 import { newClientRequestId, reliableJsonPost } from '@/lib/reliable-fetch'
 import WeeklyTrainingPlan from './WeeklyTrainingPlan'
 
-type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'runWalk1km' | 'situps' | 'pullups' | 'pullupsOverhand' | 'burpees' | 'jumpingjacks'
+type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'runWalk1km' | 'situps' | 'pullups' | 'pullupsOverhand' | 'burpees' | 'jumpingjacks' | 'crossKneeTouch' | 'kneePressDown'
 type ExerciseSet = { id: string; count: number; exerciseType: ExerciseType; value: number | null; calories: number | null; recordedAt: string }
 type Exercise = { id: string; date: string; pushups: number | null; sets: ExerciseSet[] }
 type ExerciseSaveResult = Exercise & { incremental?: boolean }
@@ -58,6 +58,8 @@ const options: ExerciseOption[] = [
   { type: 'jumpingjacks', icon: '⭐', name: '开合跳', unit: '个', hint: '约 0.2 kcal/个' },
   { type: 'underLegClap', icon: '👏', name: '普通胯下击掌', unit: '次', hint: '约 0.18 kcal/次，每抬一条腿并在腿下击掌记 1 次' },
   { type: 'highKneeUnderLegClap', icon: '🔥', name: '高抬腿胯下击掌', unit: '次', hint: '约 0.25 kcal/次，高抬腿并在腿下击掌记 1 次' },
+  { type: 'crossKneeTouch', icon: '🦵', name: '对侧提膝', unit: '次', hint: '约 0.15 kcal/次，左右各记 1 次' },
+  { type: 'kneePressDown', icon: '🦵', name: '提膝下压', unit: '次', hint: '约 0.15 kcal/次，左右各记 1 次' },
 ]
 
 // USMC PFT 进度条（男性 36–40 岁组，2026-12-15 底数）

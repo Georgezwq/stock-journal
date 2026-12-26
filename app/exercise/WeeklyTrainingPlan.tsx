@@ -21,6 +21,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -34,6 +37,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -47,6 +53,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -61,6 +70,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -75,6 +87,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -88,6 +103,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -100,6 +118,9 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
 ]
 
@@ -114,6 +135,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -127,6 +151,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -140,6 +167,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -154,6 +184,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -168,6 +201,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -181,6 +217,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -193,6 +232,9 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
 ]
 
@@ -203,6 +245,9 @@ const hardPlan: PlanDay[] = [
     { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧' },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 4, reps: 10 },
@@ -211,6 +256,9 @@ const hardPlan: PlanDay[] = [
     { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 3, reps: 12, note: '每侧' },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
@@ -219,6 +267,9 @@ const hardPlan: PlanDay[] = [
     { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 4, reps: 12 },
@@ -228,6 +279,9 @@ const hardPlan: PlanDay[] = [
     { type: 'deadBug', name: '死虫式', sets: 3, reps: 15, note: '每侧' },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
@@ -237,6 +291,9 @@ const hardPlan: PlanDay[] = [
     { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 3, reps: 5 },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 4, reps: 20 },
@@ -245,6 +302,9 @@ const hardPlan: PlanDay[] = [
     { type: 'situps', name: '仰卧起坐', sets: 1, reps: 150 },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
@@ -252,6 +312,9 @@ const hardPlan: PlanDay[] = [
     { type: 'birdDog', name: '鸟狗式', sets: 3, reps: 12, note: '每侧' },
     { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
     { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
+    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
+    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
+    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
   ] },
 ]
 
@@ -339,10 +402,8 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
       })
       return merged
     }
-    if (isoLocal(weekStart) < '2026-12-21') {
-      return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => !item.since || isoLocal(weekStart) >= item.since)) })) }
-    }
-    return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => item.type !== 'deadBug' && item.type !== 'birdDog')) })) }
+    const weekStartIso = isoLocal(weekStart)
+    return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => (!item.since || weekStartIso >= item.since) && (weekStartIso < '2026-12-21' || (item.type !== 'deadBug' && item.type !== 'birdDog')))) })) }
   }, [level, weekStart])
   const dates = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return isoLocal(date) }), [weekStart])
 
@@ -421,7 +482,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const weekFinished = weekTarget > 0 && weekCompleted >= weekTarget
 
 
-  const caloriePerUnit: Record<string, number> = { pushups: 0.8, pullups: 1.5, plank: 5, situps: 0.5, dumbbellCurl10: 0.4, dumbbellCurl5: 0.25, hammerCurl5: 0.25, dumbbellFloorPress10: 0.6, oneArmDumbbellRow5: 0.4, oneArmDumbbellRow10: 0.6, lateralRaise10: 0.5, lateralRaise5: 0.3, seatedDumbbellPress5: 0.5, seatedReverseFly5: 0.3, dumbbellReverseFly10: 0.5, gluteBridge: 0.4, sideLegRaise: 0.25, seatedKneeExtension: 0.25, deadBug: 0.25, birdDog: 0.25, ammoCanLift10: 0.8, heavyBagPunch: 0.4, farmerCarry20: 10, suitcaseCarry10: 8, runWalk1km: 80 }
+  const caloriePerUnit: Record<string, number> = { pushups: 0.8, pullups: 1.5, plank: 5, situps: 0.5, dumbbellCurl10: 0.4, dumbbellCurl5: 0.25, hammerCurl5: 0.25, dumbbellFloorPress10: 0.6, oneArmDumbbellRow5: 0.4, oneArmDumbbellRow10: 0.6, lateralRaise10: 0.5, lateralRaise5: 0.3, seatedDumbbellPress5: 0.5, seatedReverseFly5: 0.3, dumbbellReverseFly10: 0.5, gluteBridge: 0.4, sideLegRaise: 0.25, seatedKneeExtension: 0.25, deadBug: 0.25, birdDog: 0.25, ammoCanLift10: 0.8, heavyBagPunch: 0.4, farmerCarry20: 10, suitcaseCarry10: 8, runWalk1km: 80, underLegClap: 0.18, crossKneeTouch: 0.15, kneePressDown: 0.15 }
   const summaryItems = level === 'marine' ? marineTargets : selectedPlan.days.flatMap(day => day.items)
   const weeklyTotals = new Map<string, { name: string; unit: string; total: number; calories: number }>()
   summaryItems.forEach(item => {
