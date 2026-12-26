@@ -21,7 +21,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -35,7 +34,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -49,7 +47,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -64,7 +61,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -79,7 +75,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -93,7 +88,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -106,7 +100,6 @@ const simplePlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '1公里跑（8分钟内）', sets: 1, reps: 1, unit: '分钟', since: '2026-12-21' },
   ] },
 ]
 
@@ -121,7 +114,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周二', focus: '背部 + 二头肌', items: [
     { type: 'pullups', name: '引体向上', sets: 2, reps: 3 },
@@ -135,7 +127,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周三', focus: '核心 + 手臂', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -149,7 +140,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周四', focus: '肩部 + 核心', items: [
     { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 2, reps: 8 },
@@ -164,7 +154,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周五', focus: '低冲击 + 稳定性', items: [
     { type: 'gluteBridge', name: '臀桥', sets: 2, reps: 8 },
@@ -179,7 +168,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周六', focus: '综合力量', items: [
     { type: 'pushups', name: '俯卧撑', sets: 2, reps: 8 },
@@ -193,7 +181,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
   { title: '周日', focus: '手臂 + 稳定性', items: [
     { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 2, reps: 8, note: '每侧' },
@@ -206,7 +193,6 @@ const advancedPlan: PlanDay[] = [
     { type: 'plank', name: '平板支撑', sets: 5, reps: 60, unit: '秒', since: '2026-12-21' },
     { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 1, reps: 5, unit: '分钟', since: '2026-12-21' },
     { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 5, reps: 10, since: '2026-12-21' },
-    { type: 'runWalk1km', name: '3公里跑（20分钟内）', sets: 1, reps: 3, unit: '分钟', since: '2026-12-21' },
   ] },
 ]
 
