@@ -403,8 +403,27 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
       return merged
     }
     const weekStartIso = isoLocal(weekStart)
-    return { ...plan, days: plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => (!item.since || weekStartIso >= item.since) && (weekStartIso < '2026-12-21' || (item.type !== 'deadBug' && item.type !== 'birdDog')))) })) }
-  }, [level, weekStart])
+    const days = plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => (!item.since || weekStartIso >= item.since) && (weekStartIso < '2026-12-21' || (item.type !== 'deadBug' && item.type !== 'birdDog')))) }))
+    // 简单版俯卧撑欠量滚到下周：从 2026-12-21 那周起累计，未做完的加到下周周日。
+    if (level === 'simple' && weekStartIso >= '2026-12-28') {
+      const epoch = new Date('2026-12-21T00:00:00')
+      const elapsedWeeks = Math.max(0, Math.round((weekStart.getTime() - epoch.getTime()) / (7 * 24 * 60 * 60 * 1000)))
+      const baseWeeklyPushups = simplePlan.flatMap(day => day.items).filter(item => item.type === 'pushups' && (!item.since || item.since <= '2026-12-21')).reduce((sum, item) => sum + item.sets * item.reps, 0)
+      const recordedBeforeWeek = records
+        .filter(record => { const recordDate = record.date.slice(0, 10); return recordDate >= '2026-12-21' && recordDate < weekStartIso })
+        .flatMap(record => record.sets)
+        .filter(set => set.exerciseType === 'pushups')
+        .reduce((sum, set) => sum + (set.value ?? set.count), 0)
+      const debt = Math.max(0, baseWeeklyPushups * elapsedWeeks - recordedBeforeWeek)
+      if (debt > 0) {
+        const fullSets = Math.floor(debt / 25)
+        const remainder = debt - fullSets * 25
+        if (fullSets > 0) days[6].items.push({ type: 'pushups', name: '俯卧撑（欠量）', sets: fullSets, reps: 25, note: `此前欠 ${debt} 个` })
+        if (remainder > 0) days[6].items.push({ type: 'pushups', name: '俯卧撑（欠量零头）', sets: 1, reps: remainder, note: `此前欠 ${debt} 个` })
+      }
+    }
+    return { ...plan, days }
+  }, [level, weekStart, records])
   const dates = useMemo(() => Array.from({ length: 7 }, (_, index) => { const date = new Date(weekStart); date.setDate(date.getDate() + index); return isoLocal(date) }), [weekStart])
 
   function weekRecorded(type: string) {
