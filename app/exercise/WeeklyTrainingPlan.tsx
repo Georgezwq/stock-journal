@@ -400,7 +400,17 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
           }
         } else merged.push({ ...item })
       })
-      return merged
+      // 俯卧撑按每组 20 个拆分显示；总量不变，不足 20 的零头单独一组。
+      return merged.flatMap(item => {
+        if (item.type !== 'pushups' || item.name !== '俯卧撑') return [item]
+        const total = item.sets * item.reps
+        const fullSets = Math.floor(total / 20)
+        const remainder = total - fullSets * 20
+        const result: PlanItem[] = []
+        if (fullSets > 0) result.push({ ...item, sets: fullSets, reps: 20 })
+        if (remainder > 0) result.push({ ...item, name: '俯卧撑（零头）', sets: 1, reps: remainder })
+        return result
+      })
     }
     const weekStartIso = isoLocal(weekStart)
     const days = plan.days.map(day => ({ ...day, items: mergeItems(day.items.filter(item => (!item.since || weekStartIso >= item.since) && (weekStartIso < '2026-12-21' || (item.type !== 'deadBug' && item.type !== 'birdDog')))) }))
@@ -416,9 +426,9 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
         .reduce((sum, set) => sum + (set.value ?? set.count), 0)
       const debt = Math.max(0, baseWeeklyPushups * elapsedWeeks - recordedBeforeWeek)
       if (debt > 0) {
-        const fullSets = Math.floor(debt / 25)
-        const remainder = debt - fullSets * 25
-        if (fullSets > 0) days[6].items.push({ type: 'pushups', name: '俯卧撑（欠量）', sets: fullSets, reps: 25, note: `此前欠 ${debt} 个` })
+        const fullSets = Math.floor(debt / 20)
+        const remainder = debt - fullSets * 20
+        if (fullSets > 0) days[6].items.push({ type: 'pushups', name: '俯卧撑（欠量）', sets: fullSets, reps: 20, note: `此前欠 ${debt} 个` })
         if (remainder > 0) days[6].items.push({ type: 'pushups', name: '俯卧撑（欠量零头）', sets: 1, reps: remainder, note: `此前欠 ${debt} 个` })
       }
     }
