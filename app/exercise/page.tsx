@@ -32,8 +32,6 @@ const options: ExerciseOption[] = [
   { type: 'dumbbellCurl10', icon: '🏋️', name: '10 公斤哑铃弯举', unit: '次', hint: '约 0.18 kcal/次，单手完整弯举 1 次就记 1 次' },
   { type: 'dumbbellReverseFly5', icon: '🦅', name: '站姿哑铃反向飞鸟（双手各5kg）', unit: '次', hint: '约 0.25 kcal/次，双臂打开后回到起始位置记 1 次' },
   { type: 'dumbbellReverseFly10', icon: '🦅', name: '站姿哑铃反向飞鸟（双手各10kg）', unit: '次', hint: '约 0.4 kcal/次，双臂打开后回到起始位置记 1 次' },
-  { type: 'dumbbellFloorFly5', icon: '🪽', name: '仰卧哑铃飞鸟（双手各5kg）', unit: '次', hint: '约 0.25 kcal/次，躺平后双臂展开，再合到胸口正上方记 1 次' },
-  { type: 'dumbbellFloorFly10', icon: '🪽', name: '仰卧哑铃飞鸟（双手各10kg）', unit: '次', hint: '约 0.4 kcal/次，躺平后双臂展开，再合到胸口正上方记 1 次' },
   { type: 'dumbbellFloorPress5', icon: '🏋️', name: '哑铃地板卧推（双手各5kg）', unit: '次', hint: '约 0.28 kcal/次，双手同时完成一次记 1 次' },
   { type: 'dumbbellFloorPress10', icon: '🏋️', name: '哑铃地板卧推（双手各10kg）', unit: '次', hint: '约 0.42 kcal/次，双手同时完成一次记 1 次' },
   { type: 'oneArmDumbbellRow5', icon: '🚣', name: '单臂哑铃划船（5kg）', unit: '次', hint: '约 0.16 kcal/次，单侧完成一次记 1 次' },
@@ -81,8 +79,10 @@ const plankScore = (seconds: number) => pftScore(seconds, [[70, 40], [122, 60], 
 const localDate = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10)
 const isDurationType = (type: ExerciseType) => type === 'plank' || type === 'farmerCarry20' || type === 'suitcaseCarry10'
 const isDistanceType = (type: ExerciseType) => type === 'run1k' || type === 'run2k' || type === 'run3k' || type === 'run5k' || type === 'run10k'
-// 历史兼容：2/3/5/10公里档位、死虫式、鸟狗式已下线，仅用于显示旧记录名称，不出现在选择列表
+// 历史兼容：2/3/5/10公里档位、死虫式、鸟狗式、仰卧哑铃飞鸟已下线，仅用于显示旧记录名称，不出现在选择列表
 const legacyOptions: ExerciseOption[] = [
+  { type: 'dumbbellFloorFly5', icon: '🪽', name: '仰卧哑铃飞鸟（双手各5kg）', unit: '次', hint: '约 0.25 kcal/次，躺平后双臂展开，再合到胸口正上方记 1 次' },
+  { type: 'dumbbellFloorFly10', icon: '🪽', name: '仰卧哑铃飞鸟（双手各10kg）', unit: '次', hint: '约 0.4 kcal/次，躺平后双臂展开，再合到胸口正上方记 1 次' },
   { type: 'run2k', icon: '🚶', name: '2 公里跑/走', unit: '次', hint: '历史记录' },
   { type: 'run3k', icon: '🚶', name: '3 公里跑/走', unit: '次', hint: '历史记录' },
   { type: 'run5k', icon: '🚶', name: '5 公里跑/走', unit: '次', hint: '历史记录' },
