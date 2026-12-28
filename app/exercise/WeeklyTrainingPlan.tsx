@@ -324,7 +324,7 @@ const marineTargets: PlanItem[] = [
   { type: 'plank', name: '平板支撑', sets: 15, reps: 60, unit: '秒' },
   { type: 'ammoCanLift10', name: '弹药箱推举（10kg替代）', sets: 10, reps: 20 },
   { type: 'heavyBagPunch', name: '重拳击打沙袋', sets: 12, reps: 100, unit: '拳' },
-  { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 4, reps: 5, unit: '分钟' },
+  { type: 'farmerCarry20', name: '农夫行走（双手各10kg）', sets: 8, reps: 2.5, unit: '分钟' },
   { type: 'suitcaseCarry10', name: '单臂提重行走（10kg）', sets: 4, reps: 3, unit: '分钟', note: '左右合计' },
   { type: 'oneArmDumbbellRow10', name: '单臂哑铃划船（10kg）', sets: 4, reps: 15, note: '每侧' },
   { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各10kg）', sets: 4, reps: 20 },
@@ -400,15 +400,23 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
           }
         } else merged.push({ ...item })
       })
-      // 俯卧撑按每组 20 个拆分显示；总量不变，不足 20 的零头单独一组。
+      // 按实际能做的一组数量拆分显示；总量不变，不足一组的零头单独一行。
+      // 俯卧撑/胯下击掌/对侧提膝/提膝下压 20 个一组（提膝为每侧 20），
+      // 站姿哑铃反向飞鸟（10kg）5 个一组，农夫行走 2.5 分钟一组。
       return merged.flatMap(item => {
-        if (item.type !== 'pushups' || item.name !== '俯卧撑') return [item]
+        const groupSize =
+          item.type === 'pushups' && item.name === '俯卧撑' ? 20
+          : item.type === 'dumbbellReverseFly10' ? 5
+          : item.type === 'farmerCarry20' ? 2.5
+          : item.type === 'underLegClap' || item.type === 'crossKneeTouch' || item.type === 'kneePressDown' ? 20
+          : null
+        if (!groupSize) return [item]
         const total = item.sets * item.reps
-        const fullSets = Math.floor(total / 20)
-        const remainder = total - fullSets * 20
+        const fullSets = Math.floor(total / groupSize)
+        const remainder = total - fullSets * groupSize
         const result: PlanItem[] = []
-        if (fullSets > 0) result.push({ ...item, sets: fullSets, reps: 20 })
-        if (remainder > 0) result.push({ ...item, name: '俯卧撑（零头）', sets: 1, reps: remainder })
+        if (fullSets > 0) result.push({ ...item, sets: fullSets, reps: groupSize })
+        if (remainder > 0) result.push({ ...item, name: `${item.name}（零头）`, sets: 1, reps: remainder })
         return result
       })
     }
