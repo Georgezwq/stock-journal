@@ -238,86 +238,6 @@ const advancedPlan: PlanDay[] = [
   ] },
 ]
 
-const hardPlan: PlanDay[] = [
-  { title: '周一', focus: '胸肌 + 二头肌', items: [
-    { type: 'pushups', name: '俯卧撑', sets: 4, reps: 20 },
-    { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 4, reps: 12 },
-    { type: 'dumbbellCurl10', name: '哑铃弯举（10kg）', sets: 3, reps: 10, note: '每侧' },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周二', focus: '背部 + 二头肌', items: [
-    { type: 'pullups', name: '引体向上', sets: 4, reps: 10 },
-    { type: 'oneArmDumbbellRow5', name: '单臂哑铃划船（5kg）', sets: 4, reps: 15, note: '每侧' },
-    { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
-    { type: 'hammerCurl5', name: '锤式弯举（5kg）', sets: 3, reps: 12, note: '每侧' },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周三', focus: '核心 + 手臂', items: [
-    { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
-    { type: 'lateralRaise10', name: '哑铃侧平举（双手各 10kg）', sets: 1, reps: 15 },
-    { type: 'deadBug', name: '死虫式', sets: 3, reps: 15, note: '每侧' },
-    { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周四', focus: '肩部 + 核心', items: [
-    { type: 'seatedDumbbellPress5', name: '坐姿哑铃推举（双手各 5kg）', sets: 4, reps: 12 },
-    { type: 'lateralRaise5', name: '哑铃侧平举（双手各 5kg）', sets: 4, reps: 15 },
-    { type: 'seatedReverseFly5', name: '坐姿反向飞鸟（双手各 5kg）', sets: 3, reps: 15 },
-    { type: 'plank', name: '平板支撑', sets: 3, reps: 60, unit: '秒' },
-    { type: 'deadBug', name: '死虫式', sets: 3, reps: 15, note: '每侧' },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周五', focus: '低冲击 + 稳定性', items: [
-    { type: 'gluteBridge', name: '臀桥', sets: 4, reps: 20 },
-    { type: 'sideLegRaise', name: '侧卧抬腿', sets: 3, reps: 15, note: '每侧' },
-    { type: 'seatedKneeExtension', name: '坐姿伸膝', sets: 3, reps: 15, note: '每侧' },
-    { type: 'birdDog', name: '鸟狗式', sets: 3, reps: 12, note: '每侧' },
-    { type: 'dumbbellReverseFly10', name: '站姿哑铃反向飞鸟（双手各 10kg）', sets: 3, reps: 5 },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周六', focus: '综合力量', items: [
-    { type: 'pushups', name: '俯卧撑', sets: 4, reps: 20 },
-    { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
-    { type: 'dumbbellFloorPress10', name: '哑铃地板卧推（双手各 10kg）', sets: 1, reps: 10 },
-    { type: 'situps', name: '仰卧起坐', sets: 1, reps: 150 },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-  { title: '周日', focus: '手臂 + 稳定性', items: [
-    { type: 'dumbbellCurl5', name: '哑铃弯举（5kg）', sets: 4, reps: 12, note: '每侧' },
-    { type: 'plank', name: '平板支撑', sets: 3, reps: 60, unit: '秒' },
-    { type: 'birdDog', name: '鸟狗式', sets: 3, reps: 12, note: '每侧' },
-    { type: 'pushups', name: '俯卧撑', sets: 5, reps: 20, since: '2026-12-21' },
-    { type: 'plank', name: '平板支撑', sets: 2, reps: 60, unit: '秒', since: '2026-12-21' },
-    { type: 'underLegClap', name: '普通胯下击掌', sets: 1, reps: 60, since: '2026-12-28' },
-    { type: 'crossKneeTouch', name: '对侧提膝', sets: 1, reps: 80, note: '每侧', since: '2026-12-28' },
-    { type: 'kneePressDown', name: '提膝下压', sets: 1, reps: 60, note: '每侧', since: '2026-12-28' },
-  ] },
-]
-
 const marineTargets: PlanItem[] = [
   { type: 'pullups', name: '引体向上', sets: 8, reps: 5 },
   { type: 'pushups', name: '俯卧撑', sets: 15, reps: 20 },
@@ -334,11 +254,10 @@ const marineTargets: PlanItem[] = [
 // 陆战版从首次上线所在周开始累计欠量；上线前的历史周不追债。
 const marinePlanEpoch = new Date('2026-12-07T00:00:00')
 
-type PlanLevel = 'simple' | 'advanced' | 'hard' | 'marine'
+type PlanLevel = 'simple' | 'advanced' | 'marine'
 const plans: Record<PlanLevel, { name: string; days: PlanDay[] }> = {
   simple: { name: '简单版', days: simplePlan },
   advanced: { name: '进阶版', days: advancedPlan },
-  hard: { name: '困难版', days: hardPlan },
   marine: { name: '陆战版', days: [] },
 }
 
@@ -375,7 +294,6 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
   const [expandedDaysByLevel, setExpandedDaysByLevel] = useState<Record<PlanLevel, Set<number>>>(() => ({
     simple: new Set([0, 1, 2, 3, 4, 5, 6]),
     advanced: new Set([0, 1, 2, 3, 4, 5, 6]),
-    hard: new Set([0, 1, 2, 3, 4, 5, 6]),
     marine: new Set([0, 1, 2, 3, 4, 5, 6]),
   }))
   const today = isoLocal(new Date())
@@ -563,7 +481,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
         <button type="button" onClick={() => setWeekOffset(value => value + 1)} className="rounded-lg border p-2 text-slate-600" aria-label="下一周"><ChevronRight className="h-5 w-5"/></button>
       </div>
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${weekPercent}%` }}/></div>
-      <div className="mt-4 grid grid-cols-4 rounded-xl bg-slate-100 p-1">{(Object.keys(plans) as PlanLevel[]).map(key => <button type="button" key={key} onClick={() => setLevel(key)} className={`rounded-lg px-1 py-2 text-xs font-semibold transition sm:text-sm ${level === key ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>{plans[key].name}</button>)}</div>
+      <div className="mt-4 grid grid-cols-3 rounded-xl bg-slate-100 p-1">{(Object.keys(plans) as PlanLevel[]).map(key => <button type="button" key={key} onClick={() => setLevel(key)} className={`rounded-lg px-1 py-2 text-xs font-semibold transition sm:text-sm ${level === key ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}>{plans[key].name}</button>)}</div>
       {weekOffset !== 0 && <button type="button" onClick={() => setWeekOffset(0)} className="mx-auto mt-3 flex items-center gap-1 text-xs font-medium text-emerald-700"><RotateCcw className="h-3.5 w-3.5"/>回到本周</button>}
     </section>
 
