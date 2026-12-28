@@ -11,7 +11,7 @@ import { useHealthProfile } from '@/hooks/useHealthProfile'
 import { newClientRequestId, reliableJsonPost } from '@/lib/reliable-fetch'
 import WeeklyTrainingPlan from './WeeklyTrainingPlan'
 
-type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'runWalk1km' | 'situps' | 'pullups' | 'pullupsOverhand' | 'burpees' | 'jumpingjacks' | 'crossKneeTouch' | 'kneePressDown'
+type ExerciseType = 'pushups' | 'squats' | 'underLegClap' | 'highKneeUnderLegClap' | 'heavyBagPunch' | 'ammoCanLift10' | 'farmerCarry20' | 'suitcaseCarry10' | 'abwheel' | 'halfAbwheel' | 'dumbbellCurl5' | 'dumbbellCurl10' | 'dumbbellReverseFly5' | 'dumbbellReverseFly10' | 'dumbbellFloorFly5' | 'dumbbellFloorFly10' | 'dumbbellFloorPress5' | 'dumbbellFloorPress10' | 'dumbbellOverheadTriceps5' | 'dumbbellOverheadTriceps10' | 'oneArmDumbbellRow5' | 'oneArmDumbbellRow10' | 'hammerCurl5' | 'hammerCurl10' | 'seatedDumbbellPress5' | 'seatedDumbbellPress10' | 'lateralRaise5' | 'lateralRaise10' | 'seatedReverseFly5' | 'seatedReverseFly10' | 'deadBug' | 'gluteBridge' | 'sideLegRaise' | 'seatedSquat' | 'seatedKneeExtension' | 'birdDog' | 'powerTwister30' | 'plank' | 'run1k' | 'run2k' | 'run3k' | 'run5k' | 'run10k' | 'runCustom' | 'runWalk1km' | 'situps' | 'pullups' | 'pullupsOverhand' | 'burpees' | 'jumpingjacks' | 'crossKneeTouch' | 'kneePressDown' | 'singleLegGluteBridge' | 'wallSit'
 type ExerciseSet = { id: string; count: number; exerciseType: ExerciseType; value: number | null; calories: number | null; recordedAt: string }
 type Exercise = { id: string; date: string; pushups: number | null; sets: ExerciseSet[] }
 type ExerciseSaveResult = Exercise & { incremental?: boolean }
@@ -45,6 +45,8 @@ const options: ExerciseOption[] = [
   { type: 'seatedReverseFly5', icon: '🦅', name: '坐姿反向飞鸟（双手各5kg）', unit: '次', hint: '约 0.22 kcal/次' },
   { type: 'seatedReverseFly10', icon: '🦅', name: '坐姿反向飞鸟（双手各10kg）', unit: '次', hint: '约 0.33 kcal/次' },
   { type: 'gluteBridge', icon: '🌉', name: '臀桥', unit: '次', hint: '约 0.25 kcal/次' },
+  { type: 'singleLegGluteBridge', icon: '🌉', name: '单腿臀桥', unit: '次', hint: '约 0.35 kcal/次，单侧完成一次记 1 次' },
+  { type: 'wallSit', icon: '🧱', name: '靠墙静蹲', unit: '秒', hint: '约 5 kcal/分钟，输入坚持的秒数' },
   { type: 'sideLegRaise', icon: '🦵', name: '侧卧抬腿', unit: '次', hint: '约 0.18 kcal/次，单侧完成一次记 1 次' },
   { type: 'seatedKneeExtension', icon: '🦵', name: '坐姿伸膝', unit: '次', hint: '约 0.16 kcal/次，单腿完成一次记 1 次' },
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
