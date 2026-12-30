@@ -46,7 +46,7 @@ const options: ExerciseOption[] = [
   { type: 'seatedReverseFly10', icon: '🦅', name: '坐姿反向飞鸟（双手各10kg）', unit: '次', hint: '约 0.33 kcal/次' },
   { type: 'gluteBridge', icon: '🌉', name: '臀桥', unit: '次', hint: '约 0.25 kcal/次' },
   { type: 'singleLegGluteBridge', icon: '🌉', name: '单腿臀桥', unit: '次', hint: '约 0.35 kcal/次，单侧完成一次记 1 次' },
-  { type: 'wallSit', icon: '🧱', name: '靠墙静蹲', unit: '秒', hint: '约 5 kcal/分钟，输入坚持的秒数' },
+  { type: 'wallSit', icon: '🧱', name: '靠墙静蹲', unit: '时长', hint: '约 5 kcal/分钟，输入坚持的分和秒' },
   { type: 'sideLegRaise', icon: '🦵', name: '侧卧抬腿', unit: '次', hint: '约 0.18 kcal/次，单侧完成一次记 1 次' },
   { type: 'seatedKneeExtension', icon: '🦵', name: '坐姿伸膝', unit: '次', hint: '约 0.16 kcal/次，单腿完成一次记 1 次' },
   { type: 'powerTwister30', icon: '🦾', name: '弹簧臂力器（估算 30kg）', unit: '次', hint: '约 0.4 kcal/次，完整压弯后恢复记 1 次' },
@@ -97,12 +97,14 @@ const shownValue = (set: ExerciseSet) => set.value ?? set.count
 const caloriesFor = (set: ExerciseSet) => set.calories ?? (set.exerciseType === 'pushups' ? shownValue(set) * 0.35 : 0)
 const displaySetValue = (set: ExerciseSet) => {
   if (isDistanceType(set.exerciseType)) return '已完成'
+  if (set.exerciseType === 'wallSit') { const sec = Math.round(shownValue(set)); return `${Math.floor(sec / 60)} 分 ${sec % 60} 秒` }
   if (!isDurationType(set.exerciseType)) return `${shownValue(set)} ${optionFor(set.exerciseType || 'pushups').unit}`
   const totalSeconds = Math.round(shownValue(set) * 60)
   return `${Math.floor(totalSeconds / 60)} 分 ${totalSeconds % 60} 秒`
 }
 const displayGroupTotal = (type: ExerciseType, sets: ExerciseSet[]) => {
   const total = sets.reduce((sum, set) => sum + shownValue(set), 0)
+  if (type === 'wallSit') { const sec = Math.round(total); return `共 ${Math.floor(sec / 60)} 分 ${sec % 60} 秒` }
   if (isDurationType(type)) {
     const seconds = Math.round(total * 60)
     return `共 ${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`
@@ -217,10 +219,12 @@ export default function ExercisePage() {
       ? 1
       : exerciseType === 'runCustom'
       ? Number(value)
+      : exerciseType === 'wallSit'
+      ? Number(plankMinutes || 0) * 60 + Number(plankSeconds || 0)
       : isDurationType(exerciseType)
       ? (Number(plankMinutes || 0) * 60 + Number(plankSeconds || 0)) / 60
       : Number(value)
-    if (!Number.isFinite(submittedValue) || submittedValue <= 0 || (isDurationType(exerciseType) && Number(plankSeconds || 0) > 59)) {
+    if (!Number.isFinite(submittedValue) || submittedValue <= 0 || ((isDurationType(exerciseType) || exerciseType === 'wallSit') && Number(plankSeconds || 0) > 59)) {
       toast.error('请输入有效的训练数据')
       return
     }
@@ -241,7 +245,7 @@ export default function ExercisePage() {
       toast.success(`已记录${selected.name}`)
     } catch (error) {
       setRecords(current => removeTemporarySet(current, temporarySetId))
-      if (isDurationType(exerciseType)) { setPlankMinutes(String(Math.floor(submittedValue))); setPlankSeconds(String(Math.round((submittedValue % 1) * 60))) } else setValue(String(submittedValue))
+      if (exerciseType === 'wallSit') { setPlankMinutes(String(Math.floor(submittedValue / 60))); setPlankSeconds(String(Math.round(submittedValue % 60))) } else if (isDurationType(exerciseType)) { setPlankMinutes(String(Math.floor(submittedValue))); setPlankSeconds(String(Math.round((submittedValue % 1) * 60))) } else setValue(String(submittedValue))
       toast.error(error instanceof Error ? error.message : '保存失败')
     } finally { setBusy(false) }
   }
@@ -334,8 +338,8 @@ export default function ExercisePage() {
     <form onSubmit={save} className="bg-white border rounded-2xl p-4 shadow-sm space-y-4">
       <label className="relative flex w-full overflow-hidden border rounded-lg bg-white px-3 py-2 text-base text-gray-700"><span>{date.replaceAll('-', '/')}</span><input aria-label="记录日期" type="date" value={date} onChange={event => setDate(event.target.value)} className="absolute inset-0 h-full w-full cursor-pointer opacity-0"/></label>
       <label className="block text-sm font-medium">训练项目<select value={exerciseType} onChange={event => { setExerciseType(event.target.value as ExerciseType); setValue(''); setPlankMinutes(''); setPlankSeconds('') }} className="mt-1 w-full rounded-lg border bg-white px-3 py-2.5 text-base">{options.map(item => <option key={item.type} value={item.type}>{item.icon} {item.name}</option>)}</select></label>
-      {isDistanceType(exerciseType) ? <div className="rounded-lg bg-emerald-50 px-3 py-3 text-sm text-emerald-800">{selected.hint}</div> : isDurationType(exerciseType) ? <div className="text-sm font-medium"><div>{selected.name}·时长</div><div className="mt-1 grid grid-cols-2 gap-3"><label className="flex items-center gap-2"><input aria-label="分钟" type="number" min="0" step="1" inputMode="numeric" value={plankMinutes} onChange={event => setPlankMinutes(event.target.value)} className="min-w-0 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="0"/><span className="shrink-0">分</span></label><label className="flex items-center gap-2"><input aria-label="秒" type="number" min="0" max="59" step="1" inputMode="numeric" value={plankSeconds} onChange={event => setPlankSeconds(event.target.value)} className="min-w-0 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="30"/><span className="shrink-0">秒</span></label></div><span className="mt-1.5 block text-xs font-normal text-gray-500">{selected.hint}，支持记录 0 分 30 秒</span></div> : <label className="text-sm font-medium block">{selected.name}·{selected.unit}<input type="number" min="0.1" step="0.1" inputMode="decimal" value={value} onChange={event => setValue(event.target.value)} className="mt-1 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="例如 20"/><span className="mt-1.5 block text-xs font-normal text-gray-500">{selected.hint}，实际消耗会受强度、体重和动作质量影响</span></label>}
-      <button disabled={busy || (!isDistanceType(exerciseType) && (isDurationType(exerciseType) ? Number(plankMinutes || 0) * 60 + Number(plankSeconds || 0) <= 0 : !value)) || !profileId} className="w-full bg-emerald-600 text-white rounded-lg py-3 font-medium disabled:opacity-50 flex justify-center items-center gap-2">{busy ? <Loader2 className="w-4 h-4 animate-spin"/> : <Save className="w-4 h-4"/>}记录这次训练</button>
+      {isDistanceType(exerciseType) ? <div className="rounded-lg bg-emerald-50 px-3 py-3 text-sm text-emerald-800">{selected.hint}</div> : (isDurationType(exerciseType) || exerciseType === 'wallSit') ? <div className="text-sm font-medium"><div>{selected.name}·时长</div><div className="mt-1 grid grid-cols-2 gap-3"><label className="flex items-center gap-2"><input aria-label="分钟" type="number" min="0" step="1" inputMode="numeric" value={plankMinutes} onChange={event => setPlankMinutes(event.target.value)} className="min-w-0 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="0"/><span className="shrink-0">分</span></label><label className="flex items-center gap-2"><input aria-label="秒" type="number" min="0" max="59" step="1" inputMode="numeric" value={plankSeconds} onChange={event => setPlankSeconds(event.target.value)} className="min-w-0 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="30"/><span className="shrink-0">秒</span></label></div><span className="mt-1.5 block text-xs font-normal text-gray-500">{selected.hint}，支持记录 0 分 30 秒</span></div> : <label className="text-sm font-medium block">{selected.name}·{selected.unit}<input type="number" min="0.1" step="0.1" inputMode="decimal" value={value} onChange={event => setValue(event.target.value)} className="mt-1 w-full border rounded-lg px-3 py-2.5 text-base" placeholder="例如 20"/><span className="mt-1.5 block text-xs font-normal text-gray-500">{selected.hint}，实际消耗会受强度、体重和动作质量影响</span></label>}
+      <button disabled={busy || (!isDistanceType(exerciseType) && ((isDurationType(exerciseType) || exerciseType === 'wallSit') ? Number(plankMinutes || 0) * 60 + Number(plankSeconds || 0) <= 0 : !value)) || !profileId} className="w-full bg-emerald-600 text-white rounded-lg py-3 font-medium disabled:opacity-50 flex justify-center items-center gap-2">{busy ? <Loader2 className="w-4 h-4 animate-spin"/> : <Save className="w-4 h-4"/>}记录这次训练</button>
     </form>
 
     <section className="overflow-hidden rounded-2xl border bg-white shadow-sm"><h2 className="border-b px-4 py-3 font-semibold">每日训练汇总</h2>{loading ? <div className="p-6 text-center text-gray-400">读取中…</div> : !records.length ? <div className="p-6 text-center text-gray-400">还没有训练记录</div> : <>{recentRecords.map(renderRecord)}{olderRecords.length > 0 && <button type="button" onClick={() => setShowOlderRecords(value => !value)} className="flex w-full items-center justify-center gap-2 border-t bg-slate-50 px-4 py-3 text-sm font-medium text-slate-700 hover:bg-slate-100">{showOlderRecords ? <ChevronUp className="h-4 w-4"/> : <ChevronDown className="h-4 w-4"/>}{showOlderRecords ? '收起一周前记录' : `展开一周前记录（${olderRecords.length} 天）`}</button>}{showOlderRecords && olderRecords.map(renderRecord)}</>}</section>
