@@ -209,6 +209,11 @@ function valuePerSet(item: PlanItem) {
   return item.note === '每侧' ? item.reps * 2 : item.reps
 }
 
+function formatSeconds(seconds: number) {
+  const total = Math.round(seconds)
+  return `${Math.floor(total / 60)}分${total % 60}秒`
+}
+
 function marineValue(item: PlanItem, value: number) {
   if (item.type === 'plank' || item.type === 'farmerCarry20' || item.type === 'suitcaseCarry10') {
     const seconds = Math.round(value * 60)
@@ -466,7 +471,7 @@ export default function WeeklyTrainingPlan({ profileId, records, onRecordChange 
           const key = `${dayIndex}:${item.type}`
           return <div key={`${item.type}-${itemIndex}`} className="flex items-center gap-3 px-4 py-3">
             <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${complete ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-100 text-gray-400'}`}>{complete ? <Check className="h-5 w-5"/> : <Circle className="h-5 w-5"/>}</div>
-            <div className="min-w-0 flex-1"><div className="font-medium text-gray-900">{item.name}</div><div className="mt-0.5 text-sm text-gray-500">{item.sets} × {item.reps}{item.unit ?? '次'}{item.note ? ` / ${item.note}` : ''} · {item.type === 'plank' ? `${Math.round(recorded * 60)}/${Math.round(target * 60)}秒` : item.unit === '秒' ? `${Number(recorded.toFixed(1))}/${Number(target.toFixed(1))}秒` : `${Number(recorded.toFixed(1))}/${Number(target.toFixed(1))}次`} · 完整 {done}/{item.sets} 组</div></div>
+            <div className="min-w-0 flex-1"><div className="font-medium text-gray-900">{item.name}</div><div className="mt-0.5 text-sm text-gray-500">{item.sets} × {item.reps}{item.unit ?? '次'}{item.note ? ` / ${item.note}` : ''} · {item.type === 'plank' ? `${formatSeconds(recorded * 60)}/${formatSeconds(target * 60)}` : item.unit === '秒' ? `${formatSeconds(recorded)}/${formatSeconds(target)}` : `${Number(recorded.toFixed(1))}/${Number(target.toFixed(1))}次`} · 完整 {done}/{item.sets} 组</div></div>
             <button type="button" disabled={weekOffset !== 0 || complete || Boolean(busyKey)} onClick={() => completeSet(dayIndex, item)} className="shrink-0 rounded-lg bg-emerald-600 px-3 py-2 text-sm font-medium text-white disabled:bg-gray-200 disabled:text-gray-400">{busyKey === key ? <Loader2 className="h-4 w-4 animate-spin"/> : weekOffset !== 0 ? '仅查看' : complete ? '已完成' : '今天 +1组'}</button>
           </div>
         })}</div>)}
